@@ -383,7 +383,18 @@ public class AdhanNotifierPlugin extends Plugin {
         try {
             Intent i;
             if (Build.VERSION.SDK_INT >= 23) {
-                i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                // the app's own "no restrictions" screen first: it is the one switch that stops the
+                // phone from killing the radio after a few minutes in the background
+                i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:" + getContext().getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    getContext().startActivity(i);
+                    call.resolve();
+                    return;
+                } catch (Throwable t) {
+                    i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                }
             } else {
                 i = new Intent(android.provider.Settings.ACTION_SETTINGS);
             }
