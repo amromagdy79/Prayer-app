@@ -16,7 +16,10 @@ import android.media.audiofx.DynamicsProcessing;
 import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
 
 import androidx.core.app.NotificationCompat;
 import androidx.media3.common.C;
@@ -40,7 +43,8 @@ public class RadioService extends Service {
     static final String EXTRA_URL = "url";
     static final String EXTRA_GAIN = "gain";
 
-    private static final String CH = "quran_radio";
+    private static final String CH = "quran_radio_v2";
+    private static final String CH_OLD = "quran_radio";
     private static final int NID = 7311;
     private static final String PREF = "radio-prefs";
     private static final String PREF_URL = "last_url";
@@ -52,6 +56,11 @@ public class RadioService extends Service {
     private static int gainMb = 900;
     private static String currentUrl = "";
     private static boolean userStopped = false;
+    private static PowerManager.WakeLock wake;
+    private int retries = 0;
+    private int stallTicks = 0;
+    private boolean reconnecting = false;
+    private final Handler h = new Handler(Looper.getMainLooper());
     private AudioManager am;
     private AudioFocusRequest focusRequest;
     private boolean focused = false;
@@ -155,7 +164,8 @@ public class RadioService extends Service {
     @Override
     public void onDestroy() {
         // only release when the user stopped it; a system restart keeps the state
-        if (userStopped) releaseAll();
+        try { h.removeCallbacks(watchdog); } catch (Throwable t) { }
+        if (userStopped) { releaseAll(); releaseWake(); }
         super.onDestroy();
     }
 
@@ -176,7 +186,7 @@ public class RadioService extends Service {
                 @Override public void onIsPlayingChanged(boolean isPlaying) {
                     if (p != player) return;
                     updateNotification();
-                    if (isPlaying) AdhanNotifierPlugin.radioEvent("playing", true);
+                    if (isPlaying) { retries = 0; reconnecting = false; AdhanNotifierPlugin.radioEvent("playing", true); }
                     else if (!p.getPlayWhenReady()) AdhanNotifierPlugin.radioEvent("paused", false);
                 }
                 @Override public void onAudioSessionIdChanged(int audioSessionId) {
@@ -184,23 +194,76 @@ public class RadioService extends Service {
                 }
                 @Override public void onPlayerError(PlaybackException error) {
                     if (p != player) return;
-                    releasePlayerOnly();
-                    AdhanNotifierPlugin.radioEvent("stopped", false);
-                    stopForeground(true);
-                    stopSelf();
+                    retryOrStop();
                 }
             });
             requestFocus();
+            acquireWake();
+            h.removeCallbacks(watchdog);
+            stallTicks = 0;
+            h.postDelayed(watchdog, 20000L);
             p.setMediaItem(MediaItem.fromUri(Uri.parse(url)));
             p.setPlayWhenReady(true);
             p.prepare();
             applyBoost(p.getAudioSessionId());
         } catch (Throwable t) {
-            releasePlayerOnly();
-            AdhanNotifierPlugin.radioEvent("stopped", false);
-            stopForeground(true);
-            stopSelf();
+            retryOrStop();
         }
+    }
+
+    /** A live stream drops now and then (network switch, Doze, server hiccup): retry with a
+     *  growing delay and keep the foreground notification instead of killing the radio. */
+    private void retryOrStop() {
+        releasePlayerOnly();
+        if (userStopped) { releaseWake(); stopForeground(true); stopSelf(); return; }
+        if (retries < 5 && currentUrl != null && currentUrl.startsWith("https://")) {
+            retries++;
+            reconnecting = true;
+            updateNotification();
+            h.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (userStopped) return;
+                    String u = currentUrl;
+                    if (u != null && u.startsWith("https://")) play(u);
+                }
+            }, 1500L * retries);
+            return;
+        }
+        releaseWake();
+        AdhanNotifierPlugin.radioEvent("stopped", false);
+        stopForeground(true);
+        stopSelf();
+    }
+
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            try {
+                if (userStopped) return;
+                if (player != null && player.getPlayWhenReady() && !player.isPlaying()) {
+                    stallTicks++;
+                    if (stallTicks >= 3) { stallTicks = 0; retryOrStop(); }
+                } else {
+                    stallTicks = 0;
+                }
+            } catch (Throwable t) { }
+            h.postDelayed(this, 20000L);
+        }
+    };
+
+    private void acquireWake() {
+        try {
+            if (wake == null) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm == null) return;
+                wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zad:radio");
+                wake.setReferenceCounted(false);
+            }
+            if (!wake.isHeld()) wake.acquire();
+        } catch (Throwable t) { }
+    }
+
+    private void releaseWake() {
+        try { if (wake != null && wake.isHeld()) wake.release(); } catch (Throwable t) { }
     }
 
     private static void releaseFx() {
@@ -221,6 +284,7 @@ public class RadioService extends Service {
         releasePlayerOnly();
         currentUrl = "";
     }
+
 
     private static void applyBoost(int sid) {
         releaseFx();
@@ -290,6 +354,7 @@ public class RadioService extends Service {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
+            try { nm.deleteNotificationChannel(CH_OLD); } catch (Throwable t) { }
             NotificationChannel ch = new NotificationChannel(CH, "إذاعة القرآن الكريم", NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             ch.setSound(null, null);
@@ -324,16 +389,17 @@ public class RadioService extends Service {
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH)
                 .setSmallIcon(R.drawable.ic_stat_prayer)
                 .setContentTitle("إذاعة القرآن الكريم")
-                .setContentText(playing ? "بث مباشر الآن" : "متوقفة مؤقتاً")
-                .setOngoing(playing)
+                .setContentText(reconnecting ? "بيحاول يرجع يشتغل…" : (playing ? "بث مباشر الآن" : "متوقفة مؤقتاً"))
+                .setSubText("زاد المؤمن")
+                .setOngoing(playing || reconnecting)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .setAutoCancel(!playing)
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setDeleteIntent(closePi)
-                .addAction(0, playing ? "إيقاف مؤقت" : "تشغيل", togglePi)
-                .addAction(0, "إنهاء", closePi);
+                .addAction(R.drawable.ic_stat_prayer, playing ? "إيقاف مؤقت" : "تشغيل", togglePi)
+                .addAction(R.drawable.ic_stat_prayer, "إنهاء", closePi);
         if (open != null) b.setContentIntent(open);
         return b.build();
     }
