@@ -9,6 +9,11 @@ import android.os.Build;
 public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        // the self-healing re-arm: rebuild the schedule, never play anything
+        if (intent != null && intent.getBooleanExtra("wd", false)) {
+            try { ReminderService.scheduleAll(ctx); } catch (Exception e) { }
+            return;
+        }
         int idx = intent == null ? 0 : intent.getIntExtra("idx", 0);
         Intent i = new Intent(ctx, ReminderService.class);
         i.setAction(ReminderService.ACTION_FIRE);
