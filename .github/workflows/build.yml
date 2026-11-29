@@ -45,6 +45,7 @@ jobs:
           base64 -d tools/6-r125.patch.b64 > tools/zad_r125.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r125.patch.json
           python3 tools/zad_r126_update.py
+          python3 tools/zad_r127_hadith.py index.html
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -200,3 +201,281 @@ jobs:
                   int everyMin = call.getInt("everyMin", 60);
                   String texts = call.getString("texts", "[]");
                   Context ctx = getContext();
+                  ctx.getSharedPreferences("float", Context.MODE_PRIVATE).edit().putString("texts", texts).putBoolean("enabled", enabled).putInt("everyMin", everyMin).apply();
+                  AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                  Intent i = new Intent(ctx, FloatReceiver.class);
+                  PendingIntent pi = PendingIntent.getBroadcast(ctx, 4401, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  am.cancel(pi);
+                  boolean allowed = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx);
+                  if (enabled && allowed) {
+                      long interval = everyMin * 60000L;
+                      am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + interval, interval, pi);
+                  }
+                  call.resolve();
+              }
+          }
+          JAVA
+
+          cat > "$DIR/FloatReceiver.java" <<'JAVA'
+          package __PKG__;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.provider.Settings;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.FrameLayout;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import org.json.JSONArray;
+          import java.util.Random;
+
+          public class FloatReceiver extends BroadcastReceiver {
+
+              @Override
+              public void onReceive(Context ctx, Intent intent) {
+                  if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) return;
+                  String text = "سبحان الله وبحمده";
+                  try {
+                      String raw = ctx.getSharedPreferences("float", Context.MODE_PRIVATE).getString("texts", "[]");
+                      JSONArray arr = new JSONArray(raw);
+                      if (arr.length() > 0) text = arr.getString(new Random().nextInt(arr.length()));
+                  } catch (Exception e) {
+                      // keep the default text
+                  }
+                  show(ctx, text);
+              }
+
+              private int dp(Context ctx, int v) {
+                  return (int) (v * ctx.getResources().getDisplayMetrics().density + 0.5f);
+              }
+
+              private void show(final Context ctx, String text) {
+                  final WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
+
+                  LinearLayout box = new LinearLayout(ctx);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  box.setPadding(dp(ctx, 18), dp(ctx, 14), dp(ctx, 18), dp(ctx, 16));
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(Color.parseColor("#F20B2550"));
+                  bg.setCornerRadius(dp(ctx, 22));
+                  bg.setStroke(dp(ctx, 2), Color.parseColor("#F6C945"));
+                  box.setBackground(bg);
+
+                  LinearLayout head = new LinearLayout(ctx);
+                  head.setOrientation(LinearLayout.HORIZONTAL);
+                  head.setGravity(Gravity.CENTER_VERTICAL);
+                  ImageView icon = new ImageView(ctx);
+                  icon.setImageResource(R.mipmap.ic_launcher);
+                  head.addView(icon, new LinearLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36)));
+                  TextView title = new TextView(ctx);
+                  title.setText("زاد المؤمن");
+                  title.setTextColor(Color.parseColor("#F6C945"));
+                  title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                  title.setPadding(dp(ctx, 10), 0, 0, 0);
+                  head.addView(title);
+                  box.addView(head);
+
+                  TextView body = new TextView(ctx);
+                  body.setText(text);
+                  body.setTextColor(Color.WHITE);
+                  body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+                  body.setGravity(Gravity.CENTER);
+                  body.setLineSpacing(dp(ctx, 3), 1f);
+                  body.setPadding(0, dp(ctx, 10), 0, 0);
+                  box.addView(body);
+
+                  final FrameLayout root = new FrameLayout(ctx);
+                  root.setPadding(dp(ctx, 16), 0, dp(ctx, 16), 0);
+                  root.addView(box, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+                  int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
+                  WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                          WindowManager.LayoutParams.MATCH_PARENT,
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          type,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                          PixelFormat.TRANSLUCENT);
+                  lp.gravity = Gravity.TOP;
+                  lp.y = dp(ctx, 48);
+
+                  final Handler handler = new Handler(Looper.getMainLooper());
+                  final Runnable close = new Runnable() {
+                      @Override
+                      public void run() {
+                          try { wm.removeView(root); } catch (Exception e) { }
+                      }
+                  };
+                  root.setOnClickListener(new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          handler.removeCallbacks(close);
+                          close.run();
+                      }
+                  });
+                  try {
+                      wm.addView(root, lp);
+                      handler.postDelayed(close, 12000);
+                  } catch (Exception e) {
+                      // overlay permission missing: nothing to show
+                  }
+              }
+          }
+          JAVA
+
+          cp native/BootReceiver.java "$DIR/BootReceiver.java"
+          cp native/ReminderService.java "$DIR/ReminderService.java"
+          cp native/ReminderReceiver.java "$DIR/ReminderReceiver.java"
+
+          sed -i "s/__PKG__/$PKG/g" "$DIR/AdhanService.java" "$DIR/SalawatReceiver.java" "$DIR/AdhanReceiver.java" "$DIR/AdhanNotifierPlugin.java" "$DIR/RadioService.java" "$DIR/FloatPlugin.java" "$DIR/FloatReceiver.java" "$DIR/BootReceiver.java" "$DIR/ReminderService.java" "$DIR/ReminderReceiver.java"
+
+          # Write MainActivity ourselves: registers the plugin before the bridge starts
+          cat > "$MAIN" <<'JAVA'
+          package __PKG__;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AdhanNotifierPlugin.class);
+                  registerPlugin(FloatPlugin.class);
+                  super.onCreate(savedInstanceState);
+                  getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+              }
+          }
+          JAVA
+          sed -i "s/__PKG__/$PKG/g" "$MAIN"
+
+          # Permissions and the service entry in the manifest (edited with Python, fails loudly if it can't)
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          perms = '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><uses-permission android:name="android.permission.FOREGROUND_SERVICE" /><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /><uses-permission android:name="android.permission.POST_NOTIFICATIONS" /><uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /><uses-permission android:name="android.permission.VIBRATE" /><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /><uses-permission android:name="android.permission.USE_EXACT_ALARM" /><uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" /><uses-permission android:name="android.permission.WAKE_LOCK" /><uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />'
+          rms = '<service android:name=".ReminderService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="plays the adhkar, qiyam and Fajr alarm sounds at their scheduled time" /></service><receiver android:name=".ReminderReceiver" android:exported="false" />'
+          rsv = '<service android:name=".RadioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />'
+          svc = '<service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer times countdown, adhan and scheduled salawat reminder audio" /></service>'
+          rcv = '<receiver android:name=".FloatReceiver" android:exported="false" /><receiver android:name=".SalawatReceiver" android:exported="false" /><receiver android:name=".AdhanReceiver" android:exported="false" /><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" /></intent-filter></receiver><provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'
+          if "AdhanService" not in s:
+              assert "<application" in s and "</application>" in s, "manifest has no application tag"
+              s = s.replace("<application", perms + "<application", 1)
+              s = s.replace("</application>", svc + rms + rsv + rcv + "</application>", 1)
+              open(p, "w", encoding="utf-8").write(s)
+          print("AdhanService in manifest:", "AdhanService" in s)
+          PY
+          grep -q "RadioService" android/app/src/main/AndroidManifest.xml && grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" android/app/src/main/AndroidManifest.xml
+          echo "Native setup done"
+
+      - name: Support files for in-app updates
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p $RES/xml $RES/layout
+          cat > $RES/xml/file_paths.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths><cache-path name="updates" path="updates/" /></paths>
+          XML
+          cp native/pn_custom.xml $RES/layout/pn_custom.xml
+          cp native/pn_adhan.xml $RES/layout/pn_adhan.xml
+          cp native/pn_radio.xml $RES/layout/pn_radio.xml
+          mkdir -p $RES/drawable
+          cp native/pn_bg.xml native/pn_frame_name.xml native/pn_frame_time.xml native/pn_stop_btn.xml $RES/drawable/
+          sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+          grep -n "version" android/app/build.gradle
+
+      - name: Copy adhan sounds for notifications
+        run: |
+          RAW=android/app/src/main/res/raw
+          mkdir -p $RAW
+          cp adhan/makkah-1.mp3 $RAW/adhan_makkah1.mp3
+          cp adhan/makkah-2.mp3 $RAW/adhan_makkah2.mp3
+          cp adhan/cairo-refaat.mp3 $RAW/adhan_refaat.mp3
+          cp adhan/cairo-albanna.mp3 $RAW/adhan_albanna.mp3
+          cp adhan/mnshawi.mp3 $RAW/adhan_mnshawi.mp3
+          cp tones/adhkar-morning.mp3 $RAW/adhkar_morning.mp3
+          cp tones/adhkar-evening.mp3 $RAW/adhkar_evening.mp3
+          cp tones/salawat.mp3 $RAW/salawat.mp3
+          cp tones/qiyam.mp3 $RAW/qiyam.mp3
+          cp alarm/fajr-amer-atayah.mp3 $RAW/alarm_fajr.mp3
+          cp alarm/fajr-ahmed-khalil.mp3 $RAW/alarm_khalil.mp3
+          cp alarm/fajr-sarihi.mp3 $RAW/alarm_sarihi.mp3
+          if [ -f preann/preann.json ]; then
+            python3 -c "import json,base64;d=json.load(open('preann/preann.json',encoding='utf-8'));[open('android/app/src/main/res/raw/pre_ann_%s.mp3'%k,'wb').write(base64.b64decode(v)) for k,v in d.items()];print('pre-announcement clips',sorted(d))"
+            ls -la $RAW/pre_ann_*.mp3
+          else
+            echo "::warning::preann.json missing: the pre-adhan announcement stays silent"
+          fi
+
+      - name: Stable signing key (so updates install over the old app)
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KS" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "stable key installed"
+            ls -la "$HOME/.android/debug.keystore"
+            keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey 2>&1 | grep -E "SHA256|Alias|Entry|rror" || true
+          else
+            echo "no DEBUG_KEYSTORE_B64 secret, using the default key"
+          fi
+
+      - name: Force debug signing to the stable keystore
+        run: |
+          if [ -n "${{ secrets.DEBUG_KEYSTORE_B64 }}" ]; then
+            {
+              echo ''
+              echo 'android.signingConfigs.debug.storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")'
+              echo 'android.signingConfigs.debug.storePassword = "android"'
+              echo 'android.signingConfigs.debug.keyAlias = "androiddebugkey"'
+              echo 'android.signingConfigs.debug.keyPassword = "android"'
+            } >> android/app/build.gradle
+            echo "debug signing forced to stable keystore"
+          fi
+
+      - name: Add audio player library for the Quran radio
+        run: |
+          {
+            echo ''
+            echo 'dependencies {'
+            echo '    implementation "androidx.media3:media3-exoplayer:1.1.1"'
+            echo '    implementation "androidx.media3:media3-exoplayer-hls:1.1.1"'
+            echo '}'
+          } >> android/app/build.gradle
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Show APK signature fingerprint (for debugging installs)
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          echo "APK size: $(stat -c %s $APK) bytes"
+          keytool -printcert -jarfile $APK | grep -E "SHA256|Owner" || true
+          echo "Build number: ${{ github.run_number }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish release for in-app updates
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: b${{ github.run_number }}
+          name: زاد المؤمن ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
