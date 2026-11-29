@@ -379,6 +379,7 @@ public class AdhanService extends Service {
             }
             Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, "adhan_fallback") : new Notification.Builder(ctx);
             nb.setSmallIcon(R.drawable.ic_stat_prayer).setContentTitle("حان وقت صلاة " + NAMES[Math.max(0, Math.min(4, idx))]).setContentText("الله أكبر").setAutoCancel(true);
+            nb.setLocalOnly(!ctx.getSharedPreferences("adhan", Context.MODE_PRIVATE).getBoolean("watchOn", true));
             Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
             if (launch != null) nb.setContentIntent(PendingIntent.getActivity(ctx, 1, launch, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)));
             nm.notify(5000 + idx, nb.build());
@@ -444,6 +445,9 @@ public class AdhanService extends Service {
             }
             nb.setCustomContentView(rv);
             nb.setCustomBigContentView(rv);
+            boolean watchOn = getSharedPreferences("adhan", MODE_PRIVATE).getBoolean("watchOn", true);
+            nb.setLocalOnly(!watchOn);
+            if (withStop && watchOn) nb.addAction(new NotificationCompat.Action(0, "إيقاف", PendingIntent.getService(this, 4502, new Intent(this, AdhanService.class).setAction(ACTION_STOP_PLAYBACK), fl)));
             PendingIntent open = openAppIntent();
             if (open != null) nb.setContentIntent(open);
             nm.notify(adhanNotifId, nb.build());
