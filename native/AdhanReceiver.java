@@ -9,8 +9,9 @@ import android.os.Build;
 public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        boolean pre = intent.getBooleanExtra("pre", false);
         Intent i = new Intent(ctx, AdhanService.class);
-        i.setAction(AdhanService.ACTION_ADHAN);
+        i.setAction(pre ? AdhanService.ACTION_ADHAN_PRE : AdhanService.ACTION_ADHAN);
         i.putExtra("at", intent.getLongExtra("at", 0));
         i.putExtra("idx", intent.getIntExtra("idx", 0));
         try {
@@ -21,8 +22,9 @@ public class AdhanReceiver extends BroadcastReceiver {
             }
         } catch (Exception e) {
             // could not start from the background: still notify (default sound) and re-arm so the schedule never stops
-            AdhanService.postFallbackAdhan(ctx, intent.getIntExtra("idx", 0));
+            if (!pre) AdhanService.postFallbackAdhan(ctx, intent.getIntExtra("idx", 0));
             AdhanService.scheduleNextAdhan(ctx, Math.max(intent.getLongExtra("at", 0), System.currentTimeMillis()));
+            AdhanService.scheduleNextPreAnn(ctx, Math.max(intent.getLongExtra("at", 0), System.currentTimeMillis()));
         }
     }
 }
