@@ -1,0 +1,76 @@
+{
+ "base_sha256": "78c1ec1a6711f827773e023449753048ed4f36361febd7391ab8d1e3770b7b61",
+ "result_sha256": "5141dcdbdb0c27075ca9d121a33baa6335f1fa07677154c616a3f9f41a079106",
+ "hunks": [
+  {
+   "ctx": "#view-qibla .needle{width:18px;margin-left:-9px}\n.day-edit{cursor:pointer}.day-edit .day-chip.off{border:1px dashed var(--accent);color:var(--accent);background:transparent}.day-hint{margin-top:8px}\n",
+   "old": "",
+   "new": "\n/* r120: dhikr focus card = design 3 (open page, auto-fit text, font slider, tasbih-style buttons, big next) */\n.fm .fc-wrap { display: flex; flex-direction: column; gap: 8px; min-height: 0; }\n.fm .fc-card { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 4px; justify-items: stretch; }\n.fm .fc-read { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }\n.fm .fc-ref { margin: 0; width: 100%; text-align: center; padding: 5px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 0.8rem; }\n.fm .fc-t { margin: 0; line-height: 2.05; text-align: center; }\n.fm .fc-src { margin: 0; font-size: 0.74rem; }\n.fm .fc-fsrow { display: flex; align-items: center; gap: 8px; padding: 0 4px; flex: none; }\n.fm .fc-fsrow label { font-size: 0.72rem; color: var(--muted); flex: none; }\n.fm .fc-fsrow input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); height: 20px; }\n.fm .fc-dock { display: flex; align-items: center; gap: 8px; flex: none; }\n.fm .fc-dock .fc-ring { width: 56px; height: 56px; flex: none; }\n.fm .fc-dock .fc-ring::before { inset: 5px; }\n.fm .fc-dock .fc-ring b { font-size: 1.1rem; }\n.fm .fc-dock .fc-ring span { display: none; }\n.fm .fc-ico { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 2px; border: 1.5px solid var(--gold); border-radius: 16px; background: var(--surface); color: var(--gold); font: inherit; font-size: 0.66rem; line-height: 1.15; }\n.fm .fc-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }\n.fm .fc-ico:active { background: rgb(180 138 44 / 0.14); }\n.fm .fc-next { flex: none; width: 100%; height: 50px; border: 0; border-radius: 16px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 9px; }\n.fm .fc-next svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }\n.fm .fc-next:disabled { opacity: 0.45; }\n"
+  },
+  {
+   "ctx": "    el.adhkarList.appendChild(top);\n\n",
+   "old": "",
+   "new": "    var wrap = document.createElement(\"div\"); wrap.className = \"fc-wrap\";\n"
+  },
+  {
+   "ctx": "    if (item.src && !(r && /[0-9\\u0660-\\u0669]/.test(item.src))) { var sr = document.createElement(\"p\"); sr.className = \"fc-src\"; sr.textContent = \"\\u2014 \" + item.src; rd.appendChild(sr); }\n    card.appendChild(rd);\n",
+   "old": "    var ring = document.createElement(\"div\"); ring.className = \"fc-ring\";\n    ring.style.background = \"conic-gradient(var(--accent) \" + Math.min(360, Math.round(n / T * 360)) + \"deg, var(--line) 0)\";\n    var rin = document.createElement(\"div\");\n    rin.innerHTML = \"<b></b><span></span>\";\n    rin.firstChild.textContent = done ? \"\\u2713\" : arNum(n);\n    rin.lastChild.textContent = done ? \"تم\" : \"من \" + arNum(T);\n    ring.appendChild(rin);\n    \n    var hint = document.createElement(\"p\"); hint.className = \"fc-hint\";\n    hint.textContent = done ? \"خلصت العدد، انتقل للذكر التالي\" : \"اضغط في أي مكان على الذكر للعدّ\";\n    card.appendChild(hint);\n",
+   "new": ""
+  },
+  {
+   "ctx": "      if (ni !== cur) { focusIdx[key0] = ni; haptic(8); renderAdhkar(); }\n    }\n",
+   "old": "    // side zones: left edge = next, right edge = previous (RTL reading); the middle counts. A scroll or drag never fires a click.\n",
+   "new": "    // سحب: أفقي بس، ٥٠ نقطة على الأقل. شمال = اللي بعده، يمين = اللي قبله. أي سكرول رأسي مش سحب.\n    var sw = null, swipedAt = 0;\n    card.addEventListener(\"pointerdown\", function (e) { sw = { x: e.clientX, y: e.clientY }; });\n    card.addEventListener(\"pointerup\", function (e) {\n      if (!sw) return;\n      var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;\n      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { swipedAt = Date.now(); if (dx < 0) goDhikr(1); else goDhikr(-1); }\n    });\n    card.addEventListener(\"pointercancel\", function () { sw = null; });\n"
+  },
+  {
+   "ctx": "    card.addEventListener(\"pointerdown\", function (e) { pd = { x: e.clientX, y: e.clientY }; });\n    card.addEventListener(\"click\", function (e) {\n",
+   "old": "      if (pd && (Math.abs(e.clientX - pd.x) > 10 || Math.abs(e.clientY - pd.y) > 10)) { pd = null; return; } // a drag or scroll is not a tap\n",
+   "new": "      if (Date.now() - swipedAt < 400) return; // الضغطة اللي بعد السحب مش ضغطة\n      if (pd && (Math.abs(e.clientX - pd.x) > 10 || Math.abs(e.clientY - pd.y) > 10)) { pd = null; return; } // سكرول مش ضغطة\n"
+  },
+  {
+   "ctx": "      pd = null;\n      var r0 = card.getBoundingClientRect(), f = r0.width ? (e.clientX - r0.left) / r0.width : 0.5;\n",
+   "old": "      if (e.detail !== 0 && f < 0.3) { goDhikr(1); return; }   // ضغطة على الشمال = الذكر اللي بعده\n      if (e.detail !== 0 && f > 0.7) { goDhikr(-1); return; }  // ضغطة على اليمين = اللي قبله\n      bump(); // النص في المنتصف = عدّ\n",
+   "new": "      if (e.detail !== 0 && f < 0.3) { goDhikr(1); return; }   // شمال الكارت = الذكر اللي بعده\n      if (e.detail !== 0 && f > 0.7) { goDhikr(-1); return; }  // يمين الكارت = اللي قبله\n      bump();\n"
+  },
+  {
+   "ctx": "    });\n    card.addEventListener(\"keydown\", function (e) { if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); bump(); } });\n",
+   "old": "    el.adhkarList.appendChild(card);\n",
+   "new": "    wrap.appendChild(card);\n"
+  },
+  {
+   "ctx": "    el.adhkarList.appendChild(card);\n\n",
+   "old": "    var bar1 = document.createElement(\"div\"); bar1.className = \"fc-bar fc-bottom\";\n",
+   "new": "    // حجم الخط: سلايدر، والخط بيتظبط لوحده كمان عشان الذكر كله يبان من غير سكرول\n    var fsrow = document.createElement(\"div\"); fsrow.className = \"fc-fsrow\";\n    var fsl = document.createElement(\"label\"); fsl.textContent = \"حجم الخط\"; fsl.setAttribute(\"for\", \"fcFs\");\n    var fsr = document.createElement(\"input\"); fsr.type = \"range\"; fsr.id = \"fcFs\"; fsr.min = \"15\"; fsr.max = \"42\"; fsr.step = \"1\";\n    fsr.value = String(fcFs()); fsr.setAttribute(\"aria-label\", \"حجم خط الذكر\");\n    fsr.addEventListener(\"input\", function () { tx.style.fontSize = fsr.value + \"px\"; try { localStorage.setItem(\"fc-fs\", fsr.value); } catch (e) {} fcFit(); });\n    fsrow.appendChild(fsl); fsrow.appendChild(fsr); wrap.appendChild(fsrow);\n\n    // العداد + نسخ + مشاركة بإطار دهبي زي أزرار المسبحة\n    var dock = document.createElement(\"div\"); dock.className = \"fc-dock\";\n    var ring = document.createElement(\"div\"); ring.className = \"fc-ring\";\n    ring.style.background = \"conic-gradient(var(--accent) \" + Math.min(360, Math.round(n / T * 360)) + \"deg, var(--line) 0)\";\n    var rin = document.createElement(\"div\");\n    rin.innerHTML = \"<b></b><span></span>\";\n    rin.firstChild.textContent = done ? \"\\u2713\" : arNum(n);\n    rin.lastChild.textContent = done ? \"تم\" : \"من \" + arNum(T);\n    ring.appendChild(rin);\n    ring.setAttribute(\"role\", \"button\"); ring.setAttribute(\"aria-label\", \"عدّ\");\n"
+  },
+  {
+   "ctx": "    var bar1 = document.createElement(\"div\"); bar1.className = \"fc-bar fc-bottom\";\n    ring.addEventListener(\"click\", function (e) { e.stopPropagation(); bump(); });\n",
+   "old": "    ring.setAttribute(\"role\", \"button\"); ring.setAttribute(\"aria-label\", \"عدّ\");\n    bar1.appendChild(mk(\"نسخ\", \"\", function (b) { copyText(item.t, b); }, \"نسخ الذكر\"));\n    bar1.appendChild(mk(\"مشاركة\", \"\", function () { shareText(dhText(item, cat)); }, \"مشاركة الذكر\"));\n    var next = mk(\"الذكر التالي \\u2039\", \"nx\", function () { focusIdx[key0] = Math.min(N - 1, cur + 1); renderAdhkar(); });\n",
+   "new": "    dock.appendChild(ring);\n    var COPY_SVG = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14\"/></svg>';\n    var SHARE_SVG = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"17.6\" cy=\"5.6\" r=\"2.5\"/><circle cx=\"6.4\" cy=\"12\" r=\"2.5\"/><circle cx=\"17.6\" cy=\"18.4\" r=\"2.5\"/><path d=\"M8.7 10.8 15.3 6.8\"/><path d=\"M8.7 13.2l6.6 4\"/></svg>';\n    function ico(label, svg, fn, aria) {\n      var b = document.createElement(\"button\"); b.type = \"button\"; b.className = \"fc-ico\";\n      b.innerHTML = svg + \"<span>\" + label + \"</span>\"; b.setAttribute(\"aria-label\", aria);\n      b.addEventListener(\"click\", function (e) { e.stopPropagation(); fn(b); });\n      return b;\n    }\n    dock.appendChild(ico(\"نسخ\", COPY_SVG, function (b) { copyText(item.t, b); }, \"نسخ الذكر\"));\n    dock.appendChild(ico(\"مشاركة\", SHARE_SVG, function () { shareText(dhText(item, cat)); }, \"مشاركة الذكر\"));\n    wrap.appendChild(dock);\n\n    var next = document.createElement(\"button\"); next.type = \"button\"; next.className = \"fc-next\";\n    next.innerHTML = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 5 7.5 12l7 7\"/><path d=\"M7.5 12h11\"/></svg><span>الذكر التالي</span>';\n    next.addEventListener(\"click\", function (e) { e.stopPropagation(); if (cur < N - 1) { focusIdx[key0] = cur + 1; haptic(8); renderAdhkar(); } });\n"
+  },
+  {
+   "ctx": "    var next = mk(\"الذكر التالي \\u2039\", \"nx\", function () { focusIdx[key0] = Math.min(N - 1, cur + 1); renderAdhkar(); });\n    next.disabled = cur === N - 1;\n",
+   "old": "    bar1.appendChild(next);\n    bar1.appendChild(ring);\n    el.adhkarList.appendChild(bar1);\n",
+   "new": "    wrap.appendChild(next);\n    el.adhkarList.appendChild(wrap);\n"
+  },
+  {
+   "ctx": "    el.adhkarBar.style.width = (N ? Math.round(doneCount / N * 100) : 0) + \"%\";\n    el.adhkarProgress.textContent = \"اكتمل \" + doneCount + \" من \" + N + \" ذكر في \" + cat.label;\n",
+   "old": "    fitFocus();\n",
+   "new": "    reFit();\n  }\n  function fcFs() {\n    try { var v = parseInt(localStorage.getItem(\"fc-fs\"), 10); if (v >= 15 && v <= 42) return v; } catch (e) {}\n    return 26;\n  }\n  var fcCache = {};\n  function fcFit() {\n    var tx = document.querySelector(\"#adhkarList .fc-card .fc-t\");\n    if (!tx) return;\n    var rd = tx.parentElement; if (!rd) return;\n    var base = fcFs();\n    var key = (tx.textContent || \"\").length + \"|\" + rd.clientHeight + \"|\" + base;\n    if (fcCache[key]) { tx.style.fontSize = fcCache[key] + \"px\"; return; }\n    tx.style.fontSize = base + \"px\"; rd.style.overflowY = \"hidden\";\n    var others = 0;\n    [].forEach.call(rd.children, function (k) { if (k !== tx) others += k.offsetHeight + 8; });\n    var avail = rd.clientHeight - others - 4;\n    if (avail <= 0) return;\n    var lo = 13, hi = base;\n    if (tx.scrollHeight > avail) {\n      while (lo < hi) {\n        var mid = Math.ceil((lo + hi) / 2);\n        tx.style.fontSize = mid + \"px\";\n        if (tx.scrollHeight > avail) hi = mid - 1; else lo = mid;\n      }\n      tx.style.fontSize = lo + \"px\";\n      if (tx.scrollHeight > avail) rd.style.overflowY = \"auto\";\n    }\n    fcCache[key] = lo;\n"
+  },
+  {
+   "ctx": "  }\n  function fitFocus() {\n",
+   "old": "    var c = document.querySelector(\"#adhkarList .fc-card\");\n    if (!c || !document.body.classList.contains(\"fm-on\")) return;\n",
+   "new": "    var wrap = document.querySelector(\"#adhkarList .fc-wrap\");\n    if (!wrap) return;\n"
+  },
+  {
+   "ctx": "    if (!c || !document.body.classList.contains(\"fm-on\")) return;\n    window.scrollTo(0, 0);\n",
+   "old": "    c.style.height = \"auto\"; var tb0 = document.querySelector(\".tabs\"); document.documentElement.style.setProperty(\"--tabh\", (tb0 ? tb0.offsetHeight : 64) + \"px\"); return;\n",
+   "new": ""
+  },
+  {
+   "ctx": "    c.style.height = \"auto\"; var tb0 = document.querySelector(\".tabs\"); document.documentElement.style.setProperty(\"--tabh\", (tb0 ? tb0.offsetHeight : 64) + \"px\"); return;\n    var tabs = document.querySelector(\".tabs\"), th = tabs ? tabs.offsetHeight : 64;\n",
+   "old": "    var bar = document.querySelector(\"#adhkarList > .fc-bottom\"), bh = bar ? bar.offsetHeight + 8 : 0;\n    var top = c.getBoundingClientRect().top;\n    c.style.height = Math.max(240, window.innerHeight - th - bh - top - 14) + \"px\";\n",
+   "new": "    var top = wrap.getBoundingClientRect().top;\n    if (!wrap.offsetParent || top < 60) { wrap.style.height = \"\"; return; }\n    wrap.style.height = Math.max(320, Math.round(window.innerHeight - top - th - 12)) + \"px\";\n    fcFit();\n  }\n  function reFit() {\n    fitFocus();\n    requestAnimationFrame(fitFocus);\n    var n = 0; (function t() { fitFocus(); var w = document.querySelector(\"#adhkarList .fc-wrap\"); if (++n < 25 && w && !w.style.height) setTimeout(t, 120); })();\n    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFocus); } catch (e) {}\n"
+  }
+ ]
+}
