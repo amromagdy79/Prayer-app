@@ -32,6 +32,7 @@ public class AdhanService extends Service {
     public static final String ACTION_STOP_PLAYBACK = "__PKG__.STOP_PLAYBACK";
     public static final String ACTION_ADHAN = "__PKG__.ADHAN";
     public static final String ACTION_ADHAN_TEST = "__PKG__.ADHAN_TEST";
+    public static final String ACTION_ADHAN_PRE = "__PKG__.ADHAN_PRE";
     public static final String CUSTOM_ADHAN_FILE = "adhan_custom.snd";
     public static final String ACTION_RESCHEDULE = "__PKG__.RESCHEDULE";
     public static final String CUSTOM_SOUND_FILE = "salawat_custom.snd";
@@ -40,13 +41,16 @@ public class AdhanService extends Service {
     private static final int NID = 4242;
     private static final int SAL_REQ = 4402;
     private static final int ADHAN_REQ = 4403;
-    private static final String CH_ADHAN = "adhan_native";
+    private static final int PRE_REQ = 4404;
+    private static final String CH_ADHAN = "adhan_native2"; // new id so the stronger vibration pattern really applies
     private static final String[] NAMES = { "الفجر", "الظهر", "العصر", "المغرب", "العشاء" };
+    private static final String[] PRAYER_KEYS = { "fajr", "dhuhr", "asr", "maghrib", "isha" };
 
     private MediaPlayer player;
     private PowerManager.WakeLock wake;
     private boolean adhanPlaying = false;
     private boolean salPending = false;
+    private int adhanNotifId = 0;
     private AudioManager audio;
     private AudioFocusRequest focusReq;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -75,6 +79,7 @@ public class AdhanService extends Service {
         if (Build.VERSION.SDK_INT >= 26) {
             nm.deleteNotificationChannel("prayer_status");
             nm.deleteNotificationChannel("prayer_next2");
+            nm.deleteNotificationChannel("adhan_native"); // replaced by adhan_native2 (same look, stronger vibration)
             NotificationChannel ch = new NotificationChannel(CH, "الصلاة القادمة", NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             ch.setSound(null, null);
@@ -88,6 +93,7 @@ public class AdhanService extends Service {
             NotificationChannel cha = new NotificationChannel(CH_ADHAN, "الأذان", NotificationManager.IMPORTANCE_HIGH);
             cha.setSound(null, null); // the sound is played by this service, so no other notification can cut it
             cha.enableVibration(true);
+            cha.setVibrationPattern(new long[] { 0, 800, 350, 800, 350, 1200 }); // strong pattern: the watch mirrors it
             nm.createNotificationChannel(cha);
         }
         Notification n = build();
@@ -110,14 +116,24 @@ public class AdhanService extends Service {
             // ignore a stale alarm (device was off or in deep sleep for a long time)
             if (at == 0 || System.currentTimeMillis() - at < 10 * 60000L) playAdhan(idx, false);
             scheduleNextAdhan(this, Math.max(at, System.currentTimeMillis()));
+            scheduleNextPreAnn(this, Math.max(at, System.currentTimeMillis()));
             scheduleNextSalawat(this);
             return START_STICKY;
         } else if (ACTION_ADHAN_TEST.equals(action)) {
             playAdhan(0, true);
+        } else if (ACTION_ADHAN_PRE.equals(action)) {
+            long pat = intent.getLongExtra("at", 0);
+            int pidx = intent.getIntExtra("idx", 0);
+            if (pat == 0 || System.currentTimeMillis() - pat < 10 * 60000L) playPreAnn(pidx);
+            scheduleNextPreAnn(this, Math.max(pat, System.currentTimeMillis()));
+            scheduleNextAdhan(this, System.currentTimeMillis());
+            scheduleNextSalawat(this);
+            return START_STICKY;
         } else if (ACTION_STOP_PLAYBACK.equals(action)) {
             stopPlayback();
         }
         scheduleNextAdhan(this, System.currentTimeMillis());
+        scheduleNextPreAnn(this, System.currentTimeMillis());
         scheduleNextSalawat(this);
         return START_STICKY;
     }
@@ -294,6 +310,64 @@ public class AdhanService extends Service {
         }
     }
 
+    /** Next (prayer - minutes) instant for the pre-adhan announcement, or null when the feature is off. */
+    static long[] nextPreAnn(SharedPreferences sp, long after) {
+        if (!sp.getBoolean("preAnnOn", false)) return null;
+        int preMin = Math.max(1, Math.min(60, sp.getInt("preAnnMin", 2)));
+        if (!hasPrayerConfig(sp)) return null;
+        double lat, lon, asrK;
+        try {
+            lat = Double.parseDouble(sp.getString("lat", ""));
+            lon = Double.parseDouble(sp.getString("lon", ""));
+            asrK = Double.parseDouble(sp.getString("asr", "1"));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        int[] adj = adjOf(sp);
+        String per = sp.getString("per", "11111");
+        long today = cairoDayStartUTC(after);
+        long best = Long.MAX_VALUE;
+        int bi = -1;
+        for (int d = -1; d <= 2; d++) {
+            long[] t = prayerTimes(today + d * 86400000L, lat, lon, asrK, adj);
+            for (int i = 0; i < 5; i++) {
+                if (per.length() > i && per.charAt(i) == '0') continue;
+                long at = t[i] - preMin * 60000L;
+                if (at > after && at < best) { best = at; bi = i; }
+            }
+        }
+        return bi < 0 ? null : new long[] { bi, best };
+    }
+
+    /** Sets (or cancels) the single pending pre-adhan announcement alarm. Re-armed on every fire, boot, update and clock change. */
+    public static void scheduleNextPreAnn(Context ctx, long after) {
+        SharedPreferences sp = ctx.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        long[] nx = nextPreAnn(sp, after);
+        Intent in = new Intent(ctx, AdhanReceiver.class);
+        in.putExtra("pre", true);
+        if (nx != null) {
+            in.putExtra("at", nx[1]);
+            in.putExtra("idx", (int) nx[0]);
+        }
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, PRE_REQ, in, fl);
+        if (nx == null) {
+            am.cancel(pi);
+            return;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nx[1], pi);
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nx[1], pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, nx[1], pi);
+            }
+        } catch (Exception e) { }
+    }
+
     /** Used only when the service cannot be started (system refused a background start): still tell the user, with the system default notification sound. */
     public static void postFallbackAdhan(Context ctx, int idx) {
         try {
@@ -314,30 +388,66 @@ public class AdhanService extends Service {
     private void playAdhan(int idx, boolean test) {
         SharedPreferences sp = getSharedPreferences("adhan", MODE_PRIVATE);
         if (!test && !sp.getBoolean("adhanOn", true)) return;
-        String name = NAMES[Math.max(0, Math.min(4, idx))];
-        if (!test) {
-            // the visual notification (silent channel), posted here so it matches the sound exactly
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH_ADHAN) : new Notification.Builder(this);
-            nb.setSmallIcon(R.drawable.ic_stat_prayer).setContentTitle("حان وقت صلاة " + name).setContentText("الله أكبر").setAutoCancel(true);
-            Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
-            if (launch != null) {
-                launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                nb.setContentIntent(PendingIntent.getActivity(this, 1, launch, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)));
-            }
-            if (nm != null) nm.notify(5000 + idx, nb.build());
-        }
-        // adhan takes over from a salawat clip that is playing
+        int i = Math.max(0, Math.min(4, idx));
+        String name = NAMES[i];
+        // adhan takes over from a salawat clip (or a pre-announcement) that is still playing
         File custom = new File(getFilesDir(), CUSTOM_ADHAN_FILE);
         String key = sp.getString("adhanKey", "makkah1");
         if ("custom".equals(key) && custom.exists() && custom.length() > 0) {
-            startClip(custom, 0, true);
+            startClip(custom, 0, 1);
         } else {
             if ("custom".equals(key)) key = "makkah1";
             int res = getResources().getIdentifier("adhan_" + key, "raw", getPackageName());
             if (res == 0) res = getResources().getIdentifier("adhan_makkah1", "raw", getPackageName());
-            startClip(null, res, true);
+            startClip(null, res, 1);
         }
+        // the compact notification with the stop button, posted only after the sound really started
+        if (adhanPlaying) postAdhanNotification(i, name, true);
+    }
+
+    /** "حان الآن وقت أذان ..." a few minutes before the adhan, spoken by the app itself, plus the same notification. */
+    private void playPreAnn(int idx) {
+        SharedPreferences sp = getSharedPreferences("adhan", MODE_PRIVATE);
+        if (!sp.getBoolean("preAnnOn", false)) return;
+        int i = Math.max(0, Math.min(4, idx));
+        int res = getResources().getIdentifier("pre_ann_" + PRAYER_KEYS[i], "raw", getPackageName());
+        if (res == 0) return; // the clip is not in this build: stay silent instead of crashing
+        startClip(null, res, 2);
+        if (player != null) postAdhanNotification(i, NAMES[i], true);
+    }
+
+    /** Compact "حان الآن وقت أذان ..." notification: title, a line of text and one big stop button. */
+    private void postAdhanNotification(int idx, String name, boolean withStop) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            adhanNotifId = 5000 + idx;
+            NotificationCompat.Builder nb = new NotificationCompat.Builder(this, CH_ADHAN)
+                    .setSmallIcon(R.drawable.ic_stat_prayer)
+                    .setContentTitle("حان الآن وقت أذان " + name)
+                    .setContentText("دوس إيقاف لو محتاج تسكته")
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            RemoteViews rv = new RemoteViews(getPackageName(), R.layout.pn_adhan);
+            rv.setTextViewText(R.id.pa_title, "حان الآن وقت أذان " + name);
+            rv.setTextViewText(R.id.pa_sub, "الأذان شغّال");
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+            if (withStop) {
+                Intent stopI = new Intent(this, AdhanService.class).setAction(ACTION_STOP_PLAYBACK);
+                rv.setOnClickPendingIntent(R.id.pa_stop, PendingIntent.getService(this, 4501, stopI, fl));
+            } else {
+                rv.setViewVisibility(R.id.pa_stop, android.view.View.GONE);
+            }
+            nb.setCustomContentView(rv);
+            nb.setCustomBigContentView(rv);
+            PendingIntent open = openAppIntent();
+            if (open != null) nb.setContentIntent(open);
+            nm.notify(adhanNotifId, nb.build());
+        } catch (Exception e) { }
     }
 
     // ---------- Salawat: one native path (this service), scheduled by AlarmManager ----------
@@ -352,22 +462,31 @@ public class AdhanService extends Service {
         }
         File custom = new File(getFilesDir(), CUSTOM_SOUND_FILE);
         boolean useCustom = "custom".equals(sp.getString("salSound", "default")) && custom.exists() && custom.length() > 0;
-        startClip(useCustom ? custom : null, R.raw.salawat, false);
+        startClip(useCustom ? custom : null, R.raw.salawat, 0);
     }
 
-    /** Plays one clip. `file` first (if not null), then the raw resource as fallback. Adhan asks for exclusive transient focus. */
-    private void startClip(File file, int rawRes, boolean isAdhan) {
+    /** Plays one clip. `file` first (if not null), then the raw resource as fallback.
+     *  kind: 0 = salawat, 1 = adhan (alarm stream, exclusive focus), 2 = pre-adhan announcement (alarm stream, transient focus). */
+    private void startClip(File file, int rawRes, int kind) {
         stopPlayback();
         if (audio == null) return;
+        boolean loud = kind != 0;
         AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(isAdhan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
-                .setContentType(isAdhan ? AudioAttributes.CONTENT_TYPE_SONIFICATION : AudioAttributes.CONTENT_TYPE_SPEECH)
+                .setUsage(loud ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
+                .setContentType(loud ? AudioAttributes.CONTENT_TYPE_SONIFICATION : AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build();
-        int focusType = isAdhan ? AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK;
+        int focusType = kind == 1 ? AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+                : (kind == 2 ? AudioManager.AUDIOFOCUS_GAIN_TRANSIENT : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
         MediaPlayer mp = null;
         try {
             mp = new MediaPlayer();
             mp.setAudioAttributes(attrs);
+            if (kind != 0) {
+                // the adhan volume level from the settings (1..10), applied to the player only: no system volume is touched
+                int pct = getSharedPreferences("adhan", MODE_PRIVATE).getInt("adhanVol", 8);
+                float vv = Math.max(0.1f, Math.min(1f, pct / 10f));
+                mp.setVolume(vv, vv);
+            }
             boolean ok = false;
             if (file != null) {
                 try {
@@ -415,7 +534,7 @@ public class AdhanService extends Service {
                     wake.acquire(Math.min(dur + 10000L, 15 * 60000L));
                 }
             } catch (Exception e) { }
-            adhanPlaying = isAdhan;
+            adhanPlaying = kind == 1;
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer m) {
@@ -449,6 +568,13 @@ public class AdhanService extends Service {
     }
 
     private void stopPlayback() {
+        if (adhanNotifId != 0) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(adhanNotifId);
+            } catch (Exception e) { }
+            adhanNotifId = 0;
+        }
         if (wake != null) {
             try { if (wake.isHeld()) wake.release(); } catch (Exception e) { }
             wake = null;
