@@ -37,6 +37,7 @@ public class ReminderService extends Service {
     private static final String KEY_LIST = "list";
     private static final int NID_WAKE = 7301;
     private static final int REQ_BASE = 6100; // 6100..6139, one request code per stored reminder
+    private static final int REQ_WD = 6199; // the self-healing re-arm alarm
 
     private MediaPlayer player;
     private PowerManager.WakeLock wake;
@@ -96,6 +97,23 @@ public class ReminderService extends Service {
             if (o == null) continue;
             arm(ctx, am, i, o, nextAt(o.optInt("h", 6), o.optInt("m", 30), now));
         }
+        armWatchdog(ctx);
+    }
+
+    /**
+     * A light repeating re-arm every few hours: if the phone drops or clears an alarm, the schedule comes
+     * back on its own instead of waiting for him to open the app. It only re-arms; it never plays a sound.
+     */
+    static void armWatchdog(Context ctx) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent in = new Intent(ctx, ReminderReceiver.class);
+            in.putExtra("wd", true);
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent p = PendingIntent.getBroadcast(ctx, REQ_WD, in, fl);
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 4 * 3600000L, 4 * 3600000L, p);
+        } catch (Exception e) { }
     }
 
     /** Re-arms one reminder for its next day. Called after it fires. */
@@ -117,7 +135,13 @@ public class ReminderService extends Service {
                 Intent showIn = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
                 PendingIntent show = showIn == null ? null : PendingIntent.getActivity(ctx, 2, showIn,
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
-                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), p);
+                try {
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), p);
+                } catch (Exception e0) {
+                    // no "Alarms & reminders" access: an exact alarm is still far better than a batched one
+                    try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); }
+                    catch (Exception e1) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); }
+                }
             } else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
             } else if (Build.VERSION.SDK_INT >= 23) {
@@ -181,7 +205,7 @@ public class ReminderService extends Service {
         }
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(item.optString("k").equals("wake") ? NID_WAKE : 7300 + idx, n);
-        play(item.optString("k"));
+        play(item.optString("k"), item.optString("snd", "amer"));
         if (idx >= 0) scheduleOne(this, idx);
         return START_NOT_STICKY;
     }
@@ -192,6 +216,7 @@ public class ReminderService extends Service {
             o.put("k", intent.getStringExtra("kind") == null ? "morning" : intent.getStringExtra("kind"));
             o.put("title", intent.getStringExtra("title") == null ? "تجربة الصوت" : intent.getStringExtra("title"));
             o.put("body", intent.getStringExtra("body") == null ? "" : intent.getStringExtra("body"));
+            o.put("snd", intent.getStringExtra("snd") == null ? "amer" : intent.getStringExtra("snd"));
             return o;
         } catch (Exception e) {
             return null;
@@ -224,12 +249,14 @@ public class ReminderService extends Service {
         return b.build();
     }
 
-    private void play(String kind) {
+    private void play(String kind, String snd) {
         int res;
         boolean isWake = "wake".equals(kind);
         if ("morning".equals(kind)) res = R.raw.adhkar_morning;
         else if ("evening".equals(kind)) res = R.raw.adhkar_evening;
         else if ("qiyam".equals(kind)) res = R.raw.qiyam;
+        else if ("khalil".equals(snd)) res = R.raw.alarm_khalil;
+        else if ("sarihi".equals(snd)) res = R.raw.alarm_sarihi;
         else res = R.raw.alarm_fajr;
         stopPlayback();
         try {
@@ -310,4 +337,4 @@ public class ReminderService extends Service {
     public static void stop(Context ctx) {
         try { ctx.stopService(new Intent(ctx, ReminderService.class)); } catch (Exception e) { }
     }
-  }
+}
