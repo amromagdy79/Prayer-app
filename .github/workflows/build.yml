@@ -31,6 +31,7 @@ jobs:
           python3 tools/apply_patch.py index.html tools/zad_r111.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r112.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r113.patch.json
+          python3 tools/apply_patch.py index.html tools/zad_r114.patch.json
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -391,6 +392,8 @@ jobs:
           cp tones/salawat.mp3 $RAW/salawat.mp3
           cp tones/qiyam.mp3 $RAW/qiyam.mp3
           cp alarm/fajr-amer-atayah.mp3 $RAW/alarm_fajr.mp3
+          cp alarm/fajr-ahmed-khalil.mp3 $RAW/alarm_khalil.mp3
+          cp alarm/fajr-sarihi.mp3 $RAW/alarm_sarihi.mp3
           if [ -f preann/preann.json ]; then
             python3 -c "import json,base64;d=json.load(open('preann/preann.json',encoding='utf-8'));[open('android/app/src/main/res/raw/pre_ann_%s.mp3'%k,'wb').write(base64.b64decode(v)) for k,v in d.items()];print('pre-announcement clips',sorted(d))"
             ls -la $RAW/pre_ann_*.mp3
