@@ -1,0 +1,36 @@
+{
+ "base_sha256": "e8d0c2bfcc9afecfaf2cddf5402de86ec7541986d7da06097a03f0224f955605",
+ "result_sha256": "fdf65fd1145eba06d14ca2bd8eb160cc8f5fbba1a56d537cd425e130ce41b67d",
+ "hunks": [
+  {
+   "ctx": "    <div class=\"card\" style=\"margin-bottom:12px\">\n",
+   "old": "      <h2 class=\"h\">جرّب التنبيهات</h2>\n      <p class=\"muted\" style=\"margin-bottom:10px\">دوس تجربة واقفل التطبيق، وشوف الصوت والتنبيه وصلوا ولا لأ.</p>\n      <div class=\"chips-grid\" style=\"grid-template-columns:repeat(2,1fr)\">\n        <button class=\"chip-btn\" type=\"button\" data-remtest=\"morning\">أذكار الصباح</button>\n        <button class=\"chip-btn\" type=\"button\" data-remtest=\"evening\">أذكار المساء</button>\n        <button class=\"chip-btn\" type=\"button\" data-remtest=\"qiyam\">قيام الليل</button>\n        <button class=\"chip-btn\" type=\"button\" data-remtest=\"wake\">منبه الفجر</button>\n      </div>\n",
+   "new": ""
+  },
+  {
+   "ctx": "      }).catch(function () {});\n    }\n",
+   "old": "    function titleOf(k) { return k === \"morning\" ? \"أذكار الصباح\" : k === \"evening\" ? \"أذكار المساء\" : k === \"qiyam\" ? \"قيام الليل\" : \"قوم صلّي الفجر\"; }\n    function bodyOf(k) { return k === \"qiyam\" ? qiyamBody() : k === \"wake\" ? \"افتح التطبيق وجاوب على الأسئلة عشان يقفل التنبيه\" : dhBody(k); }\n    var btns = document.querySelectorAll(\"[data-remtest]\");\n    for (var i = 0; i < btns.length; i++) (function (b) {\n      b.addEventListener(\"click\", function () {\n        var AN = anPlugin(), k = b.getAttribute(\"data-remtest\");\n        if (!AN || !AN.testReminder) { showAppToast(\"التجربة في نسخة الأندرويد بس\"); return; }\n        AN.testReminder({ kind: k, title: titleOf(k), body: bodyOf(k) }).then(function () { showAppToast(\"اشتغل التنبيه\"); }).catch(function () { showAppToast(\"مقدرناش نشغّل التنبيه\"); });\n      });\n    })(btns[i]);\n",
+   "new": ""
+  },
+  {
+   "ctx": "",
+   "old": "window.ZAID_DL = \"https://github.com/almasmhmdfwzy8-crypto/Prayer-app/releases/latest/download/app-debug.apk\";",
+   "new": "window.ZAID_DL = \"https://github.com/amromagdy79/Prayer-app/releases/latest/download/app-debug.apk\";"
+  },
+  {
+   "ctx": "",
+   "old": "var UPD_REPO = \"almasmhmdfwzy8-crypto/Prayer-app\";",
+   "new": "var UPD_REPO = \"amromagdy79/Prayer-app\";"
+  },
+  {
+   "ctx": "",
+   "old": "var APK_URL = \"https://github.com/almasmhmdfwzy8-crypto/Prayer-app/releases/latest/download/app-debug.apk\";",
+   "new": "var APK_URL = \"https://github.com/amromagdy79/Prayer-app/releases/latest/download/app-debug.apk\";"
+  },
+  {
+   "ctx": "",
+   "old": "var SITE_URL = \"https://almasmhmdfwzy8-crypto.github.io/Prayer-app/zad.html\";",
+   "new": "var SITE_URL = \"https://amromagdy79.github.io/Prayer-app/zad.html\";"
+  }
+ ]
+}
