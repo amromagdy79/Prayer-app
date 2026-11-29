@@ -1,0 +1,39 @@
+name: Key backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Encrypt the signing key
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          PASS: ${{ secrets.KEY_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KS" ]; then echo "missing keystore secret"; exit 1; fi
+          if [ -z "$PASS" ]; then echo "missing backup passphrase"; exit 1; fi
+          mkdir -p backup
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/key.p12"
+          echo "keystore bytes: $(stat -c %s "$RUNNER_TEMP/key.p12")"
+          keytool -list -v -keystore "$RUNNER_TEMP/key.p12" -storepass android -alias androiddebugkey 2>/dev/null | grep -E "SHA256:" || true
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/key.p12" -out backup/signing-key.enc -pass env:PASS
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backup/signing-key.enc -out "$RUNNER_TEMP/key.out" -pass env:PASS
+          cmp "$RUNNER_TEMP/key.p12" "$RUNNER_TEMP/key.out" && echo "roundtrip OK"
+          echo "encrypted bytes: $(stat -c %s backup/signing-key.enc)"
+          rm -f "$RUNNER_TEMP/key.p12" "$RUNNER_TEMP/key.out"
+
+      - name: Commit the encrypted backup
+        run: |
+          git config user.name "key-backup"
+          git config user.email "actions@users.noreply.github.com"
+          git add backup/signing-key.enc
+          git commit -m "encrypted signing-key backup" || echo "nothing to commit"
+          git push origin HEAD:key-backup
