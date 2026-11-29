@@ -43,13 +43,13 @@ await attach();
 await ev("localStorage.setItem('r126test','keepme')");
 step('start', { versionBefore: ver(), hook: await ev('typeof window.__zadUpdate'), methods: await ev("Object.keys((window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdhanNotifier)||{}).filter(k=>/update|install|Install/i.test(k))") });
 step('canInstall before', { r: await ev('Capacitor.Plugins.AdhanNotifier.canInstallApk().then(r=>JSON.stringify(r))') });
-await ev("window.__zadUpdate.show('http://10.0.2.2:8000/app-debug.apk', 80000000)");
+await ev("window.__zadUpdate.show('"+process.env.UPD_URL+"/app-debug.apk', 80000000)");
 await sleep(600);
 step('banner available', { b: await banner() });
 shot('30_available');
 step('tap download', { tapped: await tapSel('.upd-go') });
 await sleep(1500);
-step('second download call while busy', { r: await ev("Capacitor.Plugins.AdhanNotifier.downloadUpdate({url:'http://10.0.2.2:8000/app-debug.apk'}).then(()=>'resolved').catch(e=>String(e.message||e))") });
+step('second download call while busy', { r: await ev("Capacitor.Plugins.AdhanNotifier.downloadUpdate({url:'"+process.env.UPD_URL+"/app-debug.apk'}).then(()=>'resolved').catch(e=>String(e.message||e))") });
 let shotMid = false; const samples = [];
 const t0 = Date.now();
 while (Date.now() - t0 < 120000) {
@@ -86,7 +86,7 @@ try { ws.close(); } catch (e) {} await attach();
 const rb = await waitBanner(/جاهز|ثبّت/, 20000);
 step('banner after returning', { b: rb, canInstall: await ev('Capacitor.Plugins.AdhanNotifier.canInstallApk().then(r=>JSON.stringify(r))') });
 shot('36_back_ready');
-if (!rb) { await ev("window.__zadUpdate.show('http://10.0.2.2:8000/app-debug.apk', 80000000)"); }
+if (!rb) { await ev("window.__zadUpdate.show('"+process.env.UPD_URL+"/app-debug.apk', 80000000)"); }
 step('tap install now', { tapped: await tapSel('.upd-go') });
 await sleep(3500);
 xml = ui();
