@@ -1,0 +1,26 @@
+{
+ "base_sha256": "25385a993ecc0e3c70eed007c5ae6c6db2be062ebbb25383ef3a648229993411",
+ "result_sha256": "36a439ac1a3feed8bc53ad9b475a6f9d23d7a87c97a9c4cb2e2ee0b5c1877872",
+ "hunks": [
+  {
+   "ctx": "",
+   "old": "    <button class=\"btn ghost block\" id=\"wakeAddSound\" type=\"button\" style=\"margin-bottom:12px\">إضافة صوت من الجهاز</button>\n    <p class=\"muted\" style=\"margin:-4px 0 12px\">لما الوقت يجي، الصوت هيشتغل ومش هيقف غير لما تجاوب على الأسئلة صح، علشان متنامش تاني.</p>",
+   "new": "    <button class=\"btn ghost block\" id=\"wakeAddSound\" type=\"button\" style=\"margin-bottom:12px\">إضافة صوت من الجهاز</button>\n    <button class=\"btn ghost block\" id=\"wakeTestBtn\" type=\"button\" style=\"margin-bottom:12px\">جرّب منبه الفجر</button>\n    <p class=\"muted\" style=\"margin:-4px 0 12px\">لما الوقت يجي، الصوت هيشتغل ومش هيقف غير لما تجاوب على الأسئلة صح، علشان متنامش تاني.</p>"
+  },
+  {
+   "ctx": "",
+   "old": "  document.getElementById(\"wakeAddSound\").addEventListener(\"click\", function () {\n    document.getElementById(\"adhanFile\").click();\n  });",
+   "new": "  document.getElementById(\"wakeAddSound\").addEventListener(\"click\", function () {\n    document.getElementById(\"adhanFile\").click();\n  });\n  // Plays the Fajr alarm sound right now, through the same native path the real alarm uses. Does not change the schedule.\n  document.getElementById(\"wakeTestBtn\").addEventListener(\"click\", function () {\n    var AN = anPlugin();\n    if (AN && AN.testReminder) {\n      AN.testReminder({ kind: \"wake\", snd: wakeSoundKey(), title: \"تجربة منبه الفجر\", body: \"ده نفس الصوت اللي هيشتغل وقت المنبه\" }).catch(function () {});\n    } else {\n      startWakeSound();\n      setTimeout(stopWakeSound, 8000);\n    }\n    showAppToast(\"المنبه بيشتغل دلوقتي — نفس الصوت اللي هيصحّيك\");\n  });"
+  },
+  {
+   "ctx": "",
+   "old": "  // The four reminders the native service owns: daily time + text, nothing else.\n  function nativeReminders() {",
+   "new": "  // Which bundled alarm sound the native Fajr alarm plays (a sound he added from his phone plays inside the app screen).\n  function wakeSoundKey() {\n    var id = state.wakeSoundId || \"\";\n    if (id === \"alarm-khalil\") return \"khalil\";\n    if (id === \"alarm-sarihi\") return \"sarihi\";\n    return \"amer\";\n  }\n  // The four reminders the native service owns: daily time + text, nothing else.\n  function nativeReminders() {"
+  },
+  {
+   "ctx": "",
+   "old": "    if (state.wakeOn) add(\"wake\", state.wakeTime, \"قوم صلّي الفجر\", \"افتح التطبيق وجاوب على الأسئلة عشان يقفل التنبيه\");",
+   "new": "    if (state.wakeOn) {\n      add(\"wake\", state.wakeTime, \"قوم صلّي الفجر\", \"افتح التطبيق وجاوب على الأسئلة عشان يقفل التنبيه\");\n      var wl = out[out.length - 1];\n      if (wl && wl.k === \"wake\") wl.snd = wakeSoundKey();\n    }"
+  }
+ ]
+}
