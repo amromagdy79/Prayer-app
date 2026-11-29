@@ -18,7 +18,7 @@ for y in range(h):
             pr=a if pa<=pb and pa<=pc else (b if pb<=pc else c)
             line[i]=(line[i]+pr)&255
     rows.append(line);prev=line
-k=4;ow=w//k;oh=h//k;out=b''
+k=2;ow=w//k;oh=h//k;out=b''
 for y in range(oh):
     r=rows[y*k];out+=b'\0'+b''.join(bytes(r[x*k*bpp:x*k*bpp+3]) for x in range(ow))
 def ch(t,c):return struct.pack('>I',len(c))+t+c+struct.pack('>I',zlib.crc32(t+c))
