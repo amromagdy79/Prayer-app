@@ -29,6 +29,7 @@ jobs:
           python3 tools/apply_patch.py index.html tools/zad_r104.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r105.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r111.patch.json
+          python3 tools/apply_patch.py index.html tools/zad_r112.patch.json
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
