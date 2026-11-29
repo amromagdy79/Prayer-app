@@ -21,12 +21,4 @@ edit("native/AdhanNotifierPlugin.java", [
   '        String per = call.getString("per", "11111");\n        String fa = call.getString("fa", "19.5"), ia = call.getString("ia", "17.5"), im = call.getString("im", "0"), tzn = call.getString("tz", "Africa/Cairo");'),
  ('.putString("asr", asr).putString("adj", adj).putString("per", per)', '.putString("asr", asr).putString("adj", adj).putString("per", per)\n                .putString("fa", fa).putString("ia", ia).putString("im", im).putString("tz", tzn)'),
 ])
-edit("native/pn_custom.xml", [
- ('android:paddingTop="6dp"\n    android:paddingBottom="6dp">', 'android:paddingTop="3dp"\n    android:paddingBottom="3dp">'),
- ('android:layout_width="40dp"\n        android:layout_height="40dp"', 'android:layout_width="26dp"\n        android:layout_height="26dp"'),
- ('android:autoSizeMaxTextSize="19sp"', 'android:autoSizeMaxTextSize="15sp"'),
- ('android:textSize="19sp"', 'android:textSize="15sp"'),
- ('android:textSize="28sp"', 'android:textSize="22sp"'),
- ('android:textSize="10sp"', 'android:textSize="8sp"'),
-])
 print("r119 native ok")
