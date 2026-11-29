@@ -51,12 +51,17 @@ public class AdhanNotifierPlugin extends Plugin {
         String adj = call.getString("adj", "0,0,0,0,0");
         String per = call.getString("per", "11111");
         int salMin = call.getInt("salMin", 30);
+        int adhanVol = call.getInt("vol", 8);
+        boolean preAnnOn = Boolean.TRUE.equals(call.getBoolean("preAnnOn", false));
+        int preAnnMin = call.getInt("preAnnMin", 2);
         String salSound = call.getString("salSound", "default");
         getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE).edit()
                 .putString("times", times).putString("nstyle", nstyle).putString("npos", npos).putString("ncolor", ncolor)
                 .putString("ncard", ncard).putString("nfrm", nfrm).putString("ndig", ndig)
                 .putBoolean("salOn", salOn).putInt("salMin", salMin).putString("salSound", salSound)
                 .putBoolean("adhanOn", adhanOn).putString("adhanKey", adhanKey)
+                .putInt("adhanVol", Math.max(1, Math.min(10, adhanVol)))
+                .putBoolean("preAnnOn", preAnnOn).putInt("preAnnMin", Math.max(1, Math.min(60, preAnnMin)))
                 .putString("asr", asr).putString("adj", adj).putString("per", per)
                 .remove("sal").apply();
         if (!lat.isEmpty() && !lon.isEmpty()) {
