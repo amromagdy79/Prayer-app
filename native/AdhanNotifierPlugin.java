@@ -217,6 +217,15 @@ public class AdhanNotifierPlugin extends Plugin {
     @PluginMethod
     public void setReminders(PluginCall call) {
         String json = call.getString("items", "[]");
+        // The page may send a real array instead of a JSON string. getString() then falls back to the
+        // default, which silently stored an EMPTY schedule and left every reminder (Fajr included)
+        // unarmed. Accept both shapes.
+        if ("[]".equals(json)) {
+            try {
+                Object raw = call.getData().get("items");
+                if (raw instanceof JSONArray) json = raw.toString();
+            } catch (Exception e0) { }
+        }
         try {
             JSONArray a = new JSONArray(json);
             if (a.length() > 40) { call.reject("too many"); return; }
