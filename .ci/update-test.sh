@@ -2,6 +2,11 @@ set -x
 PKG=com.zaidalmumin.app
 mkdir -p shots
 python3 .ci/slowserver.py new > /tmp/http.log 2>&1 &
+curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && chmod +x /tmp/cf
+/tmp/cf tunnel --no-autoupdate --url http://localhost:8000 > /tmp/cf.log 2>&1 &
+for i in $(seq 1 40); do U=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/cf.log | head -1); [ -n "$U" ] && break; sleep 2; done
+export UPD_URL="$U"; echo "UPD_URL=$UPD_URL"
+sleep 5; curl -sI "$UPD_URL/app-debug.apk" | head -3
 adb install -r old/app-debug.apk
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p || true; done
 echo "default REQUEST_INSTALL_PACKAGES: $(adb shell appops get $PKG REQUEST_INSTALL_PACKAGES)"
