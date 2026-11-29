@@ -1,0 +1,31 @@
+{
+ "base_sha256": "62aa6afa91df5d8d0ecbc6c46a8cc8f5fa74e8da6551000f53151d1038a7c068",
+ "result_sha256": "c1bc3c06517dba0825b827e6662c3615e8e0c646d6c5acda0a3fda56b8e47a58",
+ "hunks": [
+  {
+   "ctx": "",
+   "old": "if (AN.setReminders) { try { AN.setReminders({ items: nativeReminders() }).catch(function () {}); } catch (e) {} }",
+   "new": "if (AN.setReminders) { try { AN.setReminders({ items: JSON.stringify(nativeReminders()) }).catch(function () {}); } catch (e) {} }"
+  },
+  {
+   "ctx": "",
+   "old": "<button class=\"btn ghost\" id=\"remExactBtn\" type=\"button\" style=\"width:100%;margin-top:10px\">صلاحيات المنبه الدقيق</button>",
+   "new": "<button class=\"btn ghost\" id=\"remExactBtn\" type=\"button\" style=\"width:100%;margin-top:10px\">صلاحيات التنبيه في وقته</button>"
+  },
+  {
+   "ctx": "",
+   "old": "if (!r.exact) bad.push(\"صلاحية المنبه الدقيق مقفولة\");",
+   "new": "if (!r.exact) bad.push(\"التنبيه في وقته مقفول من إعدادات الموبايل\");"
+  },
+  {
+   "ctx": "",
+   "old": "    state.wakeOn = wakeOnEl.checked; save();",
+   "new": "    state.wakeOn = wakeOnEl.checked; save(); scheduleSync();"
+  },
+  {
+   "ctx": "",
+   "old": "    wakeTimeEl.value = state.wakeTime; save(); render();",
+   "new": "    wakeTimeEl.value = state.wakeTime; save(); render(); scheduleSync();"
+  }
+ ]
+}
