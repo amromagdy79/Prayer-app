@@ -1,0 +1,16 @@
+{
+ "base_sha256": "25385a993ecc0e3c70eed007c5ae6c6db2be062ebbb25383ef3a648229993411",
+ "result_sha256": "62aa6afa91df5d8d0ecbc6c46a8cc8f5fa74e8da6551000f53151d1038a7c068",
+ "hunks": [
+  {
+   "ctx": "",
+   "old": "  // The four reminders the native service owns: daily time + text, nothing else.\n  function nativeReminders() {",
+   "new": "  // Which bundled alarm sound the native Fajr alarm plays (a sound he added from his phone plays inside the app screen).\n  function wakeSoundKey() {\n    var id = state.wakeSoundId || \"\";\n    if (id === \"alarm-khalil\") return \"khalil\";\n    if (id === \"alarm-sarihi\") return \"sarihi\";\n    return \"amer\";\n  }\n  // The four reminders the native service owns: daily time + text, nothing else.\n  function nativeReminders() {"
+  },
+  {
+   "ctx": "",
+   "old": "    if (state.wakeOn) add(\"wake\", state.wakeTime, \"قوم صلّي الفجر\", \"افتح التطبيق وجاوب على الأسئلة عشان يقفل التنبيه\");",
+   "new": "    if (state.wakeOn) {\n      add(\"wake\", state.wakeTime, \"قوم صلّي الفجر\", \"افتح التطبيق وجاوب على الأسئلة عشان يقفل التنبيه\");\n      var wl = out[out.length - 1];\n      if (wl && wl.k === \"wake\") wl.snd = wakeSoundKey();\n    }"
+  }
+ ]
+}

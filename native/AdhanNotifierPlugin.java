@@ -51,12 +51,17 @@ public class AdhanNotifierPlugin extends Plugin {
         String adj = call.getString("adj", "0,0,0,0,0");
         String per = call.getString("per", "11111");
         int salMin = call.getInt("salMin", 30);
+        int adhanVol = call.getInt("vol", 8);
+        boolean preAnnOn = Boolean.TRUE.equals(call.getBoolean("preAnnOn", false));
+        int preAnnMin = call.getInt("preAnnMin", 2);
         String salSound = call.getString("salSound", "default");
         getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE).edit()
                 .putString("times", times).putString("nstyle", nstyle).putString("npos", npos).putString("ncolor", ncolor)
                 .putString("ncard", ncard).putString("nfrm", nfrm).putString("ndig", ndig)
                 .putBoolean("salOn", salOn).putInt("salMin", salMin).putString("salSound", salSound)
                 .putBoolean("adhanOn", adhanOn).putString("adhanKey", adhanKey)
+                .putInt("adhanVol", Math.max(1, Math.min(10, adhanVol)))
+                .putBoolean("preAnnOn", preAnnOn).putInt("preAnnMin", Math.max(1, Math.min(60, preAnnMin)))
                 .putString("asr", asr).putString("adj", adj).putString("per", per)
                 .remove("sal").apply();
         if (!lat.isEmpty() && !lon.isEmpty()) {
@@ -212,6 +217,15 @@ public class AdhanNotifierPlugin extends Plugin {
     @PluginMethod
     public void setReminders(PluginCall call) {
         String json = call.getString("items", "[]");
+        // The page may send a real array instead of a JSON string. getString() then falls back to the
+        // default, which silently stored an EMPTY schedule and left every reminder (Fajr included)
+        // unarmed. Accept both shapes.
+        if ("[]".equals(json)) {
+            try {
+                Object raw = call.getData().get("items");
+                if (raw instanceof JSONArray) json = raw.toString();
+            } catch (Exception e0) { }
+        }
         try {
             JSONArray a = new JSONArray(json);
             if (a.length() > 40) { call.reject("too many"); return; }
@@ -383,7 +397,18 @@ public class AdhanNotifierPlugin extends Plugin {
         try {
             Intent i;
             if (Build.VERSION.SDK_INT >= 23) {
-                i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                // the app's own "no restrictions" screen first: it is the one switch that stops the
+                // phone from killing the radio after a few minutes in the background
+                i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:" + getContext().getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    getContext().startActivity(i);
+                    call.resolve();
+                    return;
+                } catch (Throwable t) {
+                    i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                }
             } else {
                 i = new Intent(android.provider.Settings.ACTION_SETTINGS);
             }

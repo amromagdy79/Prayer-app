@@ -1,6 +1,6 @@
 (async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const out={},cap=[];
 window.Capacitor={isNativePlatform:()=>true,Plugins:{Share:{share:async o=>{cap.push(o);}},Filesystem:{writeFile:async()=>({}),getUri:async()=>({uri:'file:///x.png'}),deleteFile:async()=>({})}}};
-const LINK='تحميل التطبيق: https://github.com/almasmhmdfwzy8-crypto/Prayer-app/releases/latest/download/app-debug.apk';
+const LINK='تحميل التطبيق: https://github.com/amromagdy79/Prayer-app/releases/latest/download/app-debug.apk';
 const FR='من تطبيق زَادُ الْمُؤْمِنِ\n'+LINK;
 out.frame=window.zaidWithLink('x')==='x\n'+FR;
 /* dhikr with verified benefit, dhikr without one, dua with its source */
