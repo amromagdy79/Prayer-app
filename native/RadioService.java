@@ -21,6 +21,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
+import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
@@ -386,10 +387,11 @@ public class RadioService extends Service {
         PendingIntent closePi = PendingIntent.getService(this, 7312, closeI, fl);
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent open = launch == null ? null : PendingIntent.getActivity(this, 7313, launch, fl);
+        String sub = reconnecting ? "بيحاول يرجع يشتغل…" : (playing ? "بث مباشر الآن" : "متوقفة مؤقتاً");
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH)
                 .setSmallIcon(R.drawable.ic_stat_prayer)
                 .setContentTitle("إذاعة القرآن الكريم")
-                .setContentText(reconnecting ? "بيحاول يرجع يشتغل…" : (playing ? "بث مباشر الآن" : "متوقفة مؤقتاً"))
+                .setContentText(sub)
                 .setSubText("زاد المؤمن")
                 .setOngoing(playing || reconnecting)
                 .setOnlyAlertOnce(true)
@@ -397,10 +399,18 @@ public class RadioService extends Service {
                 .setAutoCancel(!playing)
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setDeleteIntent(closePi)
-                .addAction(R.drawable.ic_stat_prayer, playing ? "إيقاف مؤقت" : "تشغيل", togglePi)
-                .addAction(R.drawable.ic_stat_prayer, "إنهاء", closePi);
-        if (open != null) b.setContentIntent(open);
+                .setDeleteIntent(closePi);
+        RemoteViews rv = new RemoteViews(getPackageName(), R.layout.pn_radio);
+        rv.setTextViewText(R.id.pr_title, "إذاعة القرآن الكريم");
+        rv.setTextViewText(R.id.pr_sub, sub);
+        rv.setImageViewResource(R.id.pr_toggle, playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+        rv.setOnClickPendingIntent(R.id.pr_toggle, togglePi);
+        rv.setOnClickPendingIntent(R.id.pr_stop, closePi);
+        if (open != null) {
+            rv.setOnClickPendingIntent(R.id.pr_root, open);
+            b.setContentIntent(open);
+        }
+        b.setCustomContentView(rv).setCustomBigContentView(rv);
         return b.build();
     }
 }
