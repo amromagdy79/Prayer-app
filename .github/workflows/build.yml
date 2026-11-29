@@ -28,7 +28,7 @@ jobs:
           python3 tools/apply_patch.py index.html tools/zad_r103.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r104.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r105.patch.json
-          python3 tools/apply_patch.py index.html tools/zad_r110.patch.json
+          python3 tools/apply_patch.py index.html tools/zad_r111.patch.json
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -367,8 +367,10 @@ jobs:
           <paths><cache-path name="updates" path="updates/" /></paths>
           XML
           cp native/pn_custom.xml $RES/layout/pn_custom.xml
+          cp native/pn_adhan.xml $RES/layout/pn_adhan.xml
+          cp native/pn_radio.xml $RES/layout/pn_radio.xml
           mkdir -p $RES/drawable
-          cp native/pn_bg.xml native/pn_frame_name.xml native/pn_frame_time.xml $RES/drawable/
+          cp native/pn_bg.xml native/pn_frame_name.xml native/pn_frame_time.xml native/pn_stop_btn.xml $RES/drawable/
           sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           grep -n "version" android/app/build.gradle
@@ -387,6 +389,12 @@ jobs:
           cp tones/salawat.mp3 $RAW/salawat.mp3
           cp tones/qiyam.mp3 $RAW/qiyam.mp3
           cp alarm/fajr-amer-atayah.mp3 $RAW/alarm_fajr.mp3
+          if [ -f preann/preann.json ]; then
+            python3 -c "import json,base64;d=json.load(open('preann/preann.json',encoding='utf-8'));[open('android/app/src/main/res/raw/pre_ann_%s.mp3'%k,'wb').write(base64.b64decode(v)) for k,v in d.items()];print('pre-announcement clips',sorted(d))"
+            ls -la $RAW/pre_ann_*.mp3
+          else
+            echo "::warning::preann.json missing: the pre-adhan announcement stays silent"
+          fi
 
       - name: Stable signing key (so updates install over the old app)
         env:
