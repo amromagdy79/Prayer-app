@@ -1,0 +1,52 @@
+import WebSocket from 'ws';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const PKG = 'com.zaidalmumin.app';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sh = (c) => { try { return execSync(c, { shell: '/bin/bash', maxBuffer: 1 << 27 }).toString(); } catch (e) { return 'ERR ' + e.message; } };
+const res = { steps: [] };
+const step = (name, o) => { res.steps.push({ name, ...o }); console.log('STEP ' + JSON.stringify({ name, ...o })); };
+const shot = (n) => { fs.mkdirSync('shots', { recursive: true }); sh(`adb exec-out screencap -p > shots/${n}.png`); console.log('SHOT ' + n + ' ' + sh(`python3 .ci/ds.py shots/${n}.png`).trim()); };
+let ws, id = 0; const pend = new Map();
+const attach = async () => {
+  for (let k = 0; k < 20; k++) {
+    const pid = sh(`adb shell pidof ${PKG}`).trim();
+    if (pid && !pid.startsWith('ERR')) {
+      sh(`adb forward tcp:9222 localabstract:webview_devtools_remote_${pid}`);
+      try {
+        const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
+        const t = list.find((x) => x.type === 'page' && x.webSocketDebuggerUrl);
+        if (t) {
+          ws = new WebSocket(t.webSocketDebuggerUrl);
+          await new Promise((r, j) => { ws.on('open', r); ws.on('error', j); });
+          ws.on('message', (m) => { const d = JSON.parse(m); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } });
+          await send('Runtime.enable');
+          return pid;
+        }
+      } catch (e) {}
+    }
+    await sleep(2000);
+  }
+  throw new Error('no webview target');
+};
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300)); return r.result?.result?.value; };
+const tapSel = async (sel) => { const box = await ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.offsetParent === null && getComputedStyle(b).position !== 'fixed') return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`); if (!box) return false; for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 }); return true; };
+const banner = () => ev(`(() => { const t = document.querySelector('.upd-banner .upd-txt'); const f = document.querySelector('.upd-banner .upd-bar > i'); const g = document.querySelector('.upd-banner .upd-go'); return t ? { text: t.textContent, w: f ? f.style.width : '', btn: g && g.style.display !== 'none' ? g.textContent : '' } : null; })()`);
+const waitBanner = async (re, ms, samples) => { const t0 = Date.now(); let b; while (Date.now() - t0 < ms) { b = await banner(); if (samples && b) samples.push(Math.round((Date.now() - t0) / 100) / 10 + 's ' + b.w + ' ' + b.text.slice(0, 30)); if (b && re.test(b.text)) return b; await sleep(400); } return b; };
+const ui = () => { sh('adb shell uiautomator dump /sdcard/u.xml >/dev/null'); return sh('adb shell cat /sdcard/u.xml'); };
+const tapUi = (xml, re) => { const nodes = xml.split('<node ').filter((n) => re.test(n)); for (const n of nodes) { const m = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (m) { const x = Math.round((+m[1] + +m[3]) / 2), y = Math.round((+m[2] + +m[4]) / 2); sh(`adb shell input tap ${x} ${y}`); return [x, y, (n.match(/text="([^"]*)"/) || [])[1]]; } } return null; };
+const texts = (xml) => (xml.match(/text="[^"]+"/g) || []).slice(0, 14);
+await attach();
+await ev(`document.getElementById('welcome').hidden=true;window.__showView('prayer')`);
+for (const n of ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques']) {
+ await ev(`window.__showView(${JSON.stringify(n)})`);await sleep(700);shot('feature_'+n.replace('zf-',''));
+ step(n,await ev(`(()=>{const r=document.getElementById('view-${n}');return {text:r.innerText,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
+}
+await ev(`window.__showView('zf-fasting');const i=document.querySelector('[aria-label="عدد أيام القضاء"]');i.value='3';i.dispatchEvent(new Event('change'));[...document.querySelectorAll('#view-zf-fasting button')].find(b=>b.textContent.includes('صمت اليوم')).click();`);
+step('qada',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
+await ev(`window.__showView('zf-memorise')`);await sleep(300);await ev(`[...document.querySelectorAll('#view-zf-memorise button')].find(b=>b.textContent.includes('حفظتها')).click()`);shot('feature_memorised');
+step('memorised',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
+await ev(`window.__showView('prayer')`);await sleep(800);shot('feature_home');
+console.log('WIDGET_PROVIDERS '+sh('adb shell dumpsys appwidget').slice(0,12000));
+fs.writeFileSync('features-results.json',JSON.stringify(res,null,2));ws.close();
