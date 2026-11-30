@@ -73,6 +73,18 @@ await ev(`window.scrollTo(0,document.body.scrollHeight)`);await sleep(500);shot(
 const T=["تحريم سب المسلم", "التصوير", "الحوقلة", "الدعاء للميت بعد دفنه", "رمي الجمار", "الحلم المفزع", "إذا عصفت الريح", "دخول القرية", "الركوع", "تشميت العاطس", "دعاء الكرب"];
 step('hadith11',await ev(`(()=>{const H=(window.__ZAID_OLD||{}).hadith||[];const T=${JSON.stringify(T)};return T.map(t=>{const o=H.find(x=>x.t===t);return o?{t:t,heads:o.sections.map(s=>s.h),srcLen:o.src.length}:{t:t,missing:true}})})()`));
 await goto('prayer');shot('feature_home');
+/* r138: reminder TTL janitor (native auto-dismiss) */
+step('r138_bridge', await ev(`(()=>{const AN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdhanNotifier;return {hasArm:!!(AN&&AN.armReminderTtl)}})()`));
+const TTLID = 424242;
+await ev(`(async()=>{const N=window.Capacitor.Plugins.LocalNotifications;try{await N.requestPermissions()}catch(e){};await N.schedule({notifications:[{id:${TTLID},title:"ttl test",body:"x",schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true}}]})})()`);
+await sleep(7000);
+const ttlPosted = sh(`adb shell dumpsys notification | grep -c "id=${TTLID}"; true`).trim();
+await ev(`window.Capacitor.Plugins.AdhanNotifier.armReminderTtl({items:[{id:${TTLID},exp:Date.now()+15000}]})`);
+await sleep(9000);
+const ttlMid = sh(`adb shell dumpsys notification | grep -c "id=${TTLID}"; true`).trim();
+await sleep(26000);
+const ttlGone = sh(`adb shell dumpsys notification | grep -c "id=${TTLID}"; true`).trim();
+step('r138_ttl', { posted: ttlPosted, after9s: ttlMid, after35s: ttlGone });
 step('js_errors',await ev(`window.__errs`));
 console.log('WIDGET_PROVIDERS '+sh('adb shell dumpsys appwidget').slice(0,12000));
 fs.writeFileSync('features-results.json',JSON.stringify(res,null,2));ws.close();
