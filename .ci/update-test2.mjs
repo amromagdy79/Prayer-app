@@ -58,11 +58,17 @@ step('A tap update', { tapped: await tapSel('.upd-go') });
 let sa = []; const ta = Date.now(); let gotProg = false;
 while (Date.now() - ta < 120000) {
   const b = await banner();
-  if (!gotProg && b && /\d+٪/.test(b.text)) { gotProg = true; shot('41_fallback_progress'); }
+  if (!gotProg && b && /[\d٠-٩]+٪/.test(b.text)) { gotProg = true; shot('41_fallback_progress'); }
   if (b && /جاهز/.test(b.text)) break; await sleep(500);
 }
 step('A fallback banner ready', { b: await banner(), sawProgressInApp: gotProg });
 shot('42_fallback_ready');
+await ev("window.__zadUpdate.show('http://127.0.0.1:9/none.apk', 1000)");
+await sleep(700);
+step('A2 tap bad update', { tapped: await tapSel('.upd-go') });
+for (let i = 0; i < 40; i++) { const b = await banner(); if (b && /فشل|مقدرناش/.test(b.text)) break; await sleep(500); }
+step('A2 error banner', { b: await banner() });
+shot('42b_error');
 await unshade();
 sh(`adb shell run-as ${PKG} rm -rf cache/updates`);
 try { await ev('location.reload()'); } catch (e) {}
