@@ -2,7 +2,7 @@ set -x
 PKG=com.zaidalmumin.app
 mkdir -p shots
 python3 .ci/slowserver.py new > /tmp/http.log 2>&1 &
-check() { curl -sI --max-time 8 "$1/app-debug.apk" | head -1 | grep -q 200; }
+check() { c=$(curl -s -m 8 -o /dev/null -w "%{http_code}" "$1/app-debug.apk"); echo "check $1 -> $c"; [ "$c" = "200" ]; }
 UPD_URL=""
 curl -sL -o /tmp/cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && chmod +x /tmp/cf
 /tmp/cf tunnel --no-autoupdate --url http://localhost:8000 > /tmp/cf.log 2>&1 &
