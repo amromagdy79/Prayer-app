@@ -54,6 +54,7 @@ jobs:
           python3 tools/zad_r135_sharh11.py
           python3 tools/zad_r136_sunnah.py
           python3 tools/zad_r137_yomak_move.py
+          python3 tools/zad_r138_ttl.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -344,8 +345,9 @@ jobs:
           cp native/BootReceiver.java "$DIR/BootReceiver.java"
           cp native/ReminderService.java "$DIR/ReminderService.java"
           cp native/ReminderReceiver.java "$DIR/ReminderReceiver.java"
+          cp native/ReminderTtlReceiver.java "$DIR/ReminderTtlReceiver.java"
 
-          sed -i "s/__PKG__/$PKG/g" "$DIR/AdhanService.java" "$DIR/SalawatReceiver.java" "$DIR/AdhanReceiver.java" "$DIR/AdhanNotifierPlugin.java" "$DIR/RadioService.java" "$DIR/FloatPlugin.java" "$DIR/FloatReceiver.java" "$DIR/BootReceiver.java" "$DIR/ReminderService.java" "$DIR/ReminderReceiver.java"
+          sed -i "s/__PKG__/$PKG/g" "$DIR/AdhanService.java" "$DIR/SalawatReceiver.java" "$DIR/AdhanReceiver.java" "$DIR/AdhanNotifierPlugin.java" "$DIR/RadioService.java" "$DIR/FloatPlugin.java" "$DIR/FloatReceiver.java" "$DIR/BootReceiver.java" "$DIR/ReminderService.java" "$DIR/ReminderReceiver.java" "$DIR/ReminderTtlReceiver.java"
 
           # Write MainActivity ourselves: registers the plugin before the bridge starts
           cat > "$MAIN" <<'JAVA'
@@ -374,7 +376,7 @@ jobs:
           rms = '<service android:name=".ReminderService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="plays the adhkar, qiyam and Fajr alarm sounds at their scheduled time" /></service><receiver android:name=".ReminderReceiver" android:exported="false" />'
           rsv = '<service android:name=".RadioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />'
           svc = '<service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer times countdown, adhan and scheduled salawat reminder audio" /></service>'
-          rcv = '<receiver android:name=".FloatReceiver" android:exported="false" /><receiver android:name=".SalawatReceiver" android:exported="false" /><receiver android:name=".AdhanReceiver" android:exported="false" /><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" /></intent-filter></receiver><provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'
+          rcv = '<receiver android:name=".FloatReceiver" android:exported="false" /><receiver android:name=".SalawatReceiver" android:exported="false" /><receiver android:name=".ReminderTtlReceiver" android:exported="false" /><receiver android:name=".AdhanReceiver" android:exported="false" /><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" /></intent-filter></receiver><provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'
           if "AdhanService" not in s:
               assert "<application" in s and "</application>" in s, "manifest has no application tag"
               s = s.replace("<application", perms + "<application", 1)
