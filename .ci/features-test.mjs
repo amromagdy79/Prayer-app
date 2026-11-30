@@ -39,14 +39,19 @@ const tapUi = (xml, re) => { const nodes = xml.split('<node ').filter((n) => re.
 const texts = (xml) => (xml.match(/text="[^"]+"/g) || []).slice(0, 14);
 await attach();
 await ev(`document.getElementById('welcome').hidden=true;window.__showView('prayer')`);
+await ev(`window.__errs=[];window.addEventListener('error',e=>window.__errs.push(String(e.message).slice(0,160)));window.addEventListener('unhandledrejection',e=>window.__errs.push('rej '+String(e.reason).slice(0,160)))`);
+const goto = async (n) => { await ev(`window.__showView(${JSON.stringify(n)})`); for (let k = 0; k < 20; k++) { const ok = await ev(`(()=>{const v=document.getElementById('view-${n}');return !!v&&!v.hidden&&v.getBoundingClientRect().height>0})()`); if (ok) break; await sleep(250); } await sleep(1400); };
+const tour = ['prayer','mushaf','adhkar','sira','lib','fajr','yomak','zm','athar','qibla','tasbeeh','settings','pod'];
+for (const n of tour) { try { await goto(n); shot('tour_' + n); step('tour_' + n, await ev(`(()=>{const v=document.getElementById('view-${n}');return {exists:!!v,hidden:v?v.hidden:null,overflowX:document.documentElement.scrollWidth>innerWidth,len:v?v.innerText.length:0}})()`)); } catch (e) { step('tour_' + n, { error: String(e).slice(0, 200) }); } }
 for (const n of ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques']) {
- await ev(`window.__showView(${JSON.stringify(n)})`);await sleep(700);shot('feature_'+n.replace('zf-',''));
+ await goto(n); shot('feature_'+n.replace('zf-',''));
  step(n,await ev(`(()=>{const r=document.getElementById('view-${n}');return {text:r.innerText,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
 }
-await ev(`window.__showView('zf-fasting');const i=document.querySelector('[aria-label="عدد أيام القضاء"]');i.value='3';i.dispatchEvent(new Event('change'));[...document.querySelectorAll('#view-zf-fasting button')].find(b=>b.textContent.includes('صمت اليوم')).click();`);
+await goto('zf-fasting');await ev(`const i=document.querySelector('[aria-label="عدد أيام القضاء"]');i.value='3';i.dispatchEvent(new Event('change'));[...document.querySelectorAll('#view-zf-fasting button')].find(b=>b.textContent.includes('صمت اليوم')).click();`);
 step('qada',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
-await ev(`window.__showView('zf-memorise')`);await sleep(300);await ev(`[...document.querySelectorAll('#view-zf-memorise button')].find(b=>b.textContent.includes('حفظتها')).click()`);shot('feature_memorised');
+await goto('zf-memorise');await ev(`[...document.querySelectorAll('#view-zf-memorise button')].find(b=>b.textContent.includes('حفظتها')).click()`);await sleep(800);shot('feature_memorised');
 step('memorised',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
-await ev(`window.__showView('prayer')`);await sleep(800);shot('feature_home');
+await goto('prayer');shot('feature_home');
+step('js_errors',await ev(`window.__errs`));
 console.log('WIDGET_PROVIDERS '+sh('adb shell dumpsys appwidget').slice(0,12000));
 fs.writeFileSync('features-results.json',JSON.stringify(res,null,2));ws.close();
