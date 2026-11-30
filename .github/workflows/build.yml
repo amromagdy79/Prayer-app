@@ -52,6 +52,7 @@ jobs:
           python3 tools/zad_r133_web.py
           python3 tools/zad_r134_features.py
           python3 tools/zad_r135_sharh11.py
+          python3 tools/zad_r136_sunnah.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
