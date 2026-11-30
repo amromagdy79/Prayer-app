@@ -8,7 +8,7 @@
     ps.forEach(function (p) { if (p.i === 'fajr') fajr = fmtHM(p.t); if (p.i === 'maghrib') mag = fmtHM(p.t); });
     var day = prayed[cairoDayKey(now)] || {}, count = 0, marks = [];
     PRAY_ORDER.forEach(function (k) { if (day[k]) count++; marks.push(PRAY_NAME[k] + (day[k] ? ' ✓' : ' ○')); });
-    var pool = ADHKAR.morning.items.filter(function (it) { return !!it.src; }); var idx = Math.floor(start / 86400000); var dk = pool[idx % pool.length];
+    var pool = []; Object.keys(ADHKAR).forEach(function(k){ADHKAR[k].items.forEach(function(it){if(it.src && it.t.length<160 && !/خِلَاف|أَبُو دَاوُدَ$/.test(it.src))pool.push(it);});}); var idx = Math.floor(start / 86400000); var dk = pool[idx % pool.length];
     var text = '', sur = 112 + Math.floor(start / 86400000) % 3, verse = 1;
     MUSHAF_DATA.P.forEach(function (pg) { pg.forEach(function (ln) { if (ln[0] === sur && ln[1] === verse) text += (text ? ' ' : '') + ln[2]; }); });
     var obj = {widgetDhikr: dk ? dk.t : '', widgetDhikrSource: dk ? dk.src : '', widgetAyah: text, widgetAyahSource: 'سورة ' + MUSHAF_DATA.S[sur - 1].name + ' · الآية ١', widgetTracker: arNum(count) + ' من ٥\n' + marks.join(' · '), widgetFasting: 'الفجر ' + fajr + '\nالمغرب ' + mag};
