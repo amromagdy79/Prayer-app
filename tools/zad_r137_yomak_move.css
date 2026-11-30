@@ -1,0 +1,12 @@
+.zfl-sec{display:block}
+.zfl-sec h2{margin:0 0 6px;font-size:19px;color:var(--ink);border-inline-start:4px solid var(--gold);padding-inline-start:8px}
+.zfl-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;text-align:right;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.zfl-row:first-of-type{border-top:0}
+.zfl-ico{flex:0 0 44px;height:44px;border-radius:13px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+.zfl-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zfl-txt{flex:1;min-width:0}
+.zfl-txt b{display:block;font-size:17px}
+.zfl-txt span{display:block;font-size:13px;color:var(--muted)}
+.zfl-chev{color:var(--gold);font-size:26px;line-height:1}
+.zfl-note{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.yomak-row.zfl-link{cursor:pointer}
