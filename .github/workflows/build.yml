@@ -47,6 +47,7 @@ jobs:
           python3 tools/zad_r126_update.py
           python3 tools/zad_r130_updnotif.py
           python3 tools/zad_r131_slim.py
+          python3 tools/zad_r132_near.py
           python3 tools/zad_r127_hadith.py index.html
           cp index.html www/
           cp -r adhan www/
@@ -417,6 +418,12 @@ jobs:
             ls -la $RAW/pre_ann_*.mp3
           else
             echo "::warning::preann.json missing: the pre-adhan announcement stays silent"
+          fi
+          if [ -f near/near.json ]; then
+            python3 -c "import json,base64;d=json.load(open('near/near.json',encoding='utf-8'));[open('android/app/src/main/res/raw/near_%s.mp3'%k,'wb').write(base64.b64decode(v)) for k,v in d.items()];print('near clips',sorted(d))"
+            ls -la $RAW/near_*.mp3
+          else
+            echo "::warning::near.json missing: the near-prayer alert has no voice"
           fi
 
       - name: Stable signing key (so updates install over the old app)
