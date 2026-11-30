@@ -4,7 +4,7 @@ on:
     branches: [release-r107-review]
     paths: ['.ci/features-trigger.txt']
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   test:
@@ -38,6 +38,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .ci/features-test.sh
+      - name: Publish results to features-results branch
+        if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan features-results
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          mkdir -p out && cp -r shots out/ 2>/dev/null || true
+          cp features-results.json out/ 2>/dev/null || true
+          git add -f out
+          git commit -m "features results ${{ github.run_id }}"
+          git push -f origin features-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
