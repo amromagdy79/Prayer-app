@@ -15,22 +15,29 @@ adb shell dumpsys alarm | grep -B1 -A3 "$PKG" | grep -i "pre\|type\|when" | head
 adb shell run-as $PKG cat shared_prefs/adhan.xml > shots/prefs_default.xml 2>&1; grep -i "preAnn\|adhanOn" shots/prefs_default.xml
 echo "=== B: turn feature on (prefs as the toggle writes them), min=1"
 adb shell am force-stop $PKG
-adb shell run-as $PKG sh -c "sed -i 's#<boolean name=\"preAnnOn\" value=\"false\" />#<boolean name=\"preAnnOn\" value=\"true\" />#; s#<int name=\"preAnnMin\" value=\"[0-9]*\" />#<int name=\"preAnnMin\" value=\"1\" />#' shared_prefs/adhan.xml"
-adb shell run-as $PKG cat shared_prefs/adhan.xml | grep -i "preAnn\|lat\|lon\|times" | cut -c1-160
+adb pull /data/data/$PKG/shared_prefs/adhan.xml /tmp/adhan.xml
+python3 - <<'PY'
+import re
+t=open('/tmp/adhan.xml',encoding='utf8').read()
+t=t.replace('<boolean name="preAnnOn" value="false" />','<boolean name="preAnnOn" value="true" />')
+t=re.sub(r'<int name="preAnnMin" value="\d+" />','<int name="preAnnMin" value="1" />',t)
+open('/tmp/adhan2.xml','w',encoding='utf8').write(t)
+PY
+adb push /tmp/adhan2.xml /data/data/$PKG/shared_prefs/adhan.xml
+adb shell "chown \$(stat -c %u /data/data/$PKG) /data/data/$PKG/shared_prefs/adhan.xml; chmod 660 /data/data/$PKG/shared_prefs/adhan.xml; restorecon /data/data/$PKG/shared_prefs/adhan.xml"
+adb shell run-as $PKG cat shared_prefs/adhan.xml | grep -i "preAnn" | cut -c1-160
 adb shell am start-foreground-service -n $PKG/.AdhanService; sleep 5
-adb shell dumpsys alarm > /tmp/alarm.txt; grep -n "$PKG" /tmp/alarm.txt | head -30
+adb shell dumpsys alarm > /tmp/alarm.txt; grep -n "when.*$PKG" /tmp/alarm.txt | head
 python3 - <<'PY'
 import re
 t=open('/tmp/alarm.txt').read()
-blocks=re.split(r'\n(?=\s*(?:RTC_WAKEUP|RTC|ELAPSED_WAKEUP|ELAPSED) #\d+:|\s*(?:RTC_WAKEUP|RTC|ELAPSED_WAKEUP|ELAPSED) #)',t)
-out=[]
-for m in re.finditer(r'Alarm\{[^}]*type (\d) origWhen (\d+)[^}]*com\.zaidalmumin\.app\}',t):
-    out.append((int(m.group(2)),m.group(0)[:150]))
-out=sorted(set(out))
-for o in out: print('ALARM',o)
-open('/tmp/times.txt','w').write('\n'.join(str(o[0]) for o in out))
+ws=sorted(set(int(x) for x in re.findall(r'Alarm\{\w+ type 0 when (\d+) com\.zaidalmumin\.app\}',t)))
+print('ALARMS',ws)
+p=open('/tmp/adhan2.xml',encoding='utf8').read()
+t0=int(re.search(r'name="times">(\d+)\|',p).group(1))
+print('first prayer',t0,'expected pre alarm',t0-60000,'FOUND' if (t0-60000) in ws else 'NOT FOUND')
+open('/tmp/times.txt','w').write(str(t0-60000) if (t0-60000) in ws else '')
 PY
-cat /tmp/times.txt
 echo "=== C: jump the clock to 45s before the pre-announcement alarm"
 PRE=$(sort -n /tmp/times.txt | head -1)
 if [ -z "$PRE" ]; then echo "NO ALARM FOUND for the app (feature not scheduled)"; else
