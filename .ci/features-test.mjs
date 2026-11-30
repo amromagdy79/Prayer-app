@@ -47,6 +47,19 @@ for (const n of ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques'
  await goto(n); shot('feature_'+n.replace('zf-',''));
  step(n,await ev(`(()=>{const r=document.getElementById('view-${n}');return {text:r.innerText,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
 }
+/* r137: the five features live inside yomak and are gone from Home */
+await goto('yomak'); shot('r137_yomak');
+step('r137_yomak_sec', await ev(`(()=>{const s=document.querySelector('#view-yomak .zfl-sec');return {sec:!!s,rows:s?s.querySelectorAll('.zfl-row').length:0,note:!!(s&&s.querySelector('.zfl-note')),links:document.querySelectorAll('#view-yomak .yomak-row.zfl-link').length,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
+const zfOrder = ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques'];
+for (const t of zfOrder) {
+  await goto('yomak');
+  const ok = await ev(`(()=>{const rows=document.querySelectorAll('#view-yomak .zfl-sec .zfl-row');const i=${JSON.stringify(zfOrder)}.indexOf(${JSON.stringify(t)});if(!rows[i])return false;rows[i].click();return true})()`);
+  await sleep(900);
+  const vis = await ev(`(()=>{const v=document.getElementById('view-${t}');return !!v&&!v.hidden})()`);
+  step('r137_nav_' + t, { tapped: ok, viewVisible: vis });
+}
+await goto('prayer'); await sleep(400); shot('r137_home');
+step('r137_home_clean', await ev(`({zfHomeInDom: !!document.querySelector('.zf-home')})`));
 await goto('zf-fasting');await ev(`const i=document.querySelector('[aria-label="عدد أيام القضاء"]');i.value='3';i.dispatchEvent(new Event('change'));[...document.querySelectorAll('#view-zf-fasting button')].find(b=>b.textContent.includes('صمت اليوم')).click();`);
 step('qada',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
 await goto('zf-memorise');await ev(`[...document.querySelectorAll('#view-zf-memorise button')].find(b=>b.textContent.includes('حفظتها')).click()`);await sleep(800);shot('feature_memorised');
