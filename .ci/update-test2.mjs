@@ -77,6 +77,8 @@ step('B tap update', { tapped: await tapSel('.upd-go') });
 await sleep(1200);
 step('B pill after tap', { banner: await ev("(() => { const b = document.querySelector('.upd-banner'); return b ? getComputedStyle(b).display : 'none-no-element'; })()") });
 shot('44_pill_gone');
+const notifs = () => { const d = sh('adb shell dumpsys notification --noredact'); return d.split('NotificationRecord').filter((x) => x.includes('pkg=' + PKG) && /zad_update/.test(x)).map((x) => ((x.match(/android\.title=([^\n]*)/) || [])[1] || '') + ' | ' + ((x.match(/android\.text=([^\n]*)/) || [])[1] || '') + ' | prog=' + ((x.match(/android\.progress=(\d+)/) || [])[1] || '')); };
+step('B notification list (dumpsys) during download', { n: notifs() });
 await shade();
 let xml = ui(); let sawProg = hasText(xml, /بنحمّل النسخة الجديدة/);
 step('B shade progress', { sawProgressNotification: sawProg, texts: texts(xml) });
@@ -89,16 +91,24 @@ while (Date.now() - tb < 150000) {
 }
 step('B download finished', { ready });
 await sleep(1000);
+step('B notification list (dumpsys) when ready', { n: notifs() });
 await shade();
 xml = ui();
-step('B shade ready', { sawReady: hasText(xml, /التحديث جاهز للتثبيت/), sawAction: hasText(xml, /ثبّت الآن/), texts: texts(xml) });
+step('B shade ready', { sawReady: hasText(xml, /التحديث جاهز للتثبيت/), texts: texts(xml) });
 shot('46_shade_ready');
 step('appop before', { v: sh(`adb shell appops get ${PKG} REQUEST_INSTALL_PACKAGES`).trim() });
-const tp = tapUi(xml, /التحديث جاهز للتثبيت/);
+let tp = tapUi(xml, /التحديث جاهز للتثبيت/);
+const focus = () => sh('adb shell dumpsys window | grep mCurrentFocus').trim().slice(0, 160);
+for (let y = 900; !tp && y <= 1900; y += 100) {
+  sh(`adb shell input tap 540 ${y}`); await sleep(1800);
+  const f = focus();
+  if (/nstaller|nstall/i.test(f)) { tp = [540, y, 'coordinate']; break; }
+  if (!/NotificationShade|StatusBar/i.test(f)) { sh('adb shell input keyevent KEYCODE_BACK'); await sleep(1200); await shade(); }
+}
 step('B tap ready notification', { tapped: tp });
-await sleep(3500);
+await sleep(2500);
 xml = ui();
-step('after tap', { focus: sh('adb shell dumpsys window | grep mCurrentFocus').trim().slice(0, 160), texts: texts(xml) });
+step('after tap', { focus: focus(), texts: texts(xml) });
 shot('47_after_tap');
 let guard = 0;
 while (guard++ < 3 && !hasText(xml, /text="Install"|text="INSTALL"|ok_button/)) {
