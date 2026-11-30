@@ -46,6 +46,7 @@ jobs:
           python3 tools/apply_patch.py index.html tools/zad_r125.patch.json
           python3 tools/zad_r126_update.py
           python3 tools/zad_r130_updnotif.py
+          python3 tools/zad_r131_slim.py
           python3 tools/zad_r127_hadith.py index.html
           cp index.html www/
           cp -r adhan www/
