@@ -51,6 +51,14 @@ await goto('zf-fasting');await ev(`const i=document.querySelector('[aria-label="
 step('qada',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
 await goto('zf-memorise');await ev(`[...document.querySelectorAll('#view-zf-memorise button')].find(b=>b.textContent.includes('حفظتها')).click()`);await sleep(800);shot('feature_memorised');
 step('memorised',await ev(`JSON.parse(localStorage.getItem('zad-features-v1'))`));
+await goto('prayer');await ev(`document.getElementById('snHomeCard').scrollIntoView()`);await sleep(500);shot('sn_home');
+await goto('sunnah');shot('sn_1');
+step('sn_state',await ev(`(()=>{const r=document.getElementById('view-sunnah');return {text:r.innerText.slice(0,500),rows:r.querySelectorAll('.sn-row').length,locked:r.querySelectorAll('.sn-row[disabled]').length,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
+await ev(`document.querySelector('#view-sunnah .sn-btn.p').click()`);await sleep(600);shot('sn_done');
+step('sn_after',await ev(`JSON.parse(localStorage.getItem('zad-sunnah-v1'))`));
+await ev(`window.scrollTo(0,document.body.scrollHeight)`);await sleep(500);shot('sn_bottom');
+const T=["تحريم سب المسلم", "التصوير", "الحوقلة", "الدعاء للميت بعد دفنه", "رمي الجمار", "الحلم المفزع", "إذا عصفت الريح", "دخول القرية", "الركوع", "تشميت العاطس", "دعاء الكرب"];
+step('hadith11',await ev(`(()=>{const H=(window.__ZAID_OLD||{}).hadith||[];const T=${JSON.stringify(T)};return T.map(t=>{const o=H.find(x=>x.t===t);return o?{t:t,heads:o.sections.map(s=>s.h),srcLen:o.src.length}:{t:t,missing:true}})})()`));
 await goto('prayer');shot('feature_home');
 step('js_errors',await ev(`window.__errs`));
 console.log('WIDGET_PROVIDERS '+sh('adb shell dumpsys appwidget').slice(0,12000));
