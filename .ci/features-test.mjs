@@ -48,7 +48,7 @@ for (const n of ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques'
  step(n,await ev(`(()=>{const r=document.getElementById('view-${n}');return {text:r.innerText,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
 }
 /* r137: the five features live inside yomak and are gone from Home */
-await goto('yomak'); shot('r137_yomak');
+await goto('yomak'); await ev(`document.querySelector('#view-yomak .zfl-sec').scrollIntoView({block:'end'})`); await sleep(500); shot('r137_yomak');
 step('r137_yomak_sec', await ev(`(()=>{const s=document.querySelector('#view-yomak .zfl-sec');return {sec:!!s,rows:s?s.querySelectorAll('.zfl-row').length:0,note:!!(s&&s.querySelector('.zfl-note')),links:document.querySelectorAll('#view-yomak .yomak-row.zfl-link').length,overflow:document.documentElement.scrollWidth>innerWidth}})()`));
 const zfOrder = ['zf-calendar','zf-fasting','zf-wird','zf-memorise','zf-mosques'];
 for (const t of zfOrder) {
