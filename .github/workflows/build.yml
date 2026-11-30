@@ -50,6 +50,7 @@ jobs:
           python3 tools/zad_r132_near.py
           python3 tools/zad_r127_hadith.py index.html
           python3 tools/zad_r133_web.py
+          python3 tools/zad_r134_features.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
