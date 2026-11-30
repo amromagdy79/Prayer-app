@@ -26,7 +26,7 @@ s=s.replace(anchor,anchor+'''
     @PluginMethod
     public void widgetData(PluginCall call) {
         android.content.SharedPreferences.Editor e=getContext().getSharedPreferences("adhan",Context.MODE_PRIVATE).edit();
-        String[] keys={"widgetDhikr","widgetDhikrSource","widgetAyah","widgetAyahSource","widgetTracker","widgetFasting"};
+        String[] keys={"widgetDate","widgetDhikr","widgetDhikrSource","widgetAyah","widgetAyahSource","widgetTracker","widgetFasting"};
         for(String key:keys) e.putString(key,call.getString(key,""));
         e.apply();ZadWidget.refresh(getContext());call.resolve();
     }
