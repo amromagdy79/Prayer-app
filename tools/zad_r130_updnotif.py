@@ -99,14 +99,14 @@ edit("native/AdhanNotifierPlugin.java", [
 CSS = '''
 /* ---------- r130: small update pill ---------- */
 .upd-banner .upd-ic { display: none; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; align-items: center; justify-content: center; background: rgba(255,255,255,.14); }
-.upd-banner.upd-pill { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; border-radius: 16px; background: #0c2a25; color: #f4eed9; border: 1px solid var(--gold); font-size: 13px; }
-.upd-banner.upd-pill .upd-ic { display: flex; color: var(--gold-2); width: 28px; height: 28px; }
+.upd-banner.upd-pill { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; border-radius: 16px; background: #0c2a25; color: #f4eed9; border: 1px solid var(--gold); font-size: 13px; }
+.upd-banner.upd-pill .upd-ic { display: none; }
 .upd-banner.upd-pill .upd-txt { flex: 1 1 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; min-width: 0; }
-.upd-banner.upd-pill .upd-txt b { font-size: 13.5px; }
-.upd-banner.upd-pill .upd-txt small { font-size: 11px; opacity: .8; font-weight: 600; }
+.upd-banner.upd-pill .upd-txt b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upd-banner.upd-pill .upd-txt small { font-size: 10.5px; opacity: .8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .upd-banner.upd-pill .upd-row { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; align-items: center; }
-.upd-banner.upd-pill .upd-go { padding: 6px 12px; font-size: 14px; border-radius: 10px; }
-.upd-banner.upd-pill .upd-later { width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; border: 1px solid rgba(255,255,255,.35); }
+.upd-banner.upd-pill .upd-go { padding: 5px 11px; font-size: 13px; border-radius: 10px; }
+.upd-banner.upd-pill .upd-later { width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; border: 1px solid rgba(255,255,255,.35); }
 '''
 CSSMARK = ".upd-banner .upd-later { border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: 6px 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }\n"
 
