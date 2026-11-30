@@ -27,8 +27,8 @@ NOTIF = r'''
         Context ctx = getContext();
         if (Build.VERSION.SDK_INT >= 26) {
             android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-            android.app.NotificationChannel ch = new android.app.NotificationChannel(UPD_CH, "تحديث التطبيق", android.app.NotificationManager.IMPORTANCE_LOW);
-            ch.setShowBadge(false);
+            android.app.NotificationChannel ch = new android.app.NotificationChannel(UPD_CH, "تحديث التطبيق", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setShowBadge(false); ch.setSound(null, null); ch.enableVibration(false);
             nm.createNotificationChannel(ch);
         }
         return new androidx.core.app.NotificationCompat.Builder(ctx, UPD_CH).setOnlyAlertOnce(true).setShowWhen(false)
@@ -99,13 +99,14 @@ edit("native/AdhanNotifierPlugin.java", [
 CSS = '''
 /* ---------- r130: small update pill ---------- */
 .upd-banner .upd-ic { display: none; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; align-items: center; justify-content: center; background: rgba(255,255,255,.14); }
-.upd-banner.upd-pill { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; border-radius: 16px; background: #0c2a25; color: #f4eed9; border: 1px solid var(--gold); }
-.upd-banner.upd-pill .upd-ic { display: flex; color: var(--gold-2); }
-.upd-banner.upd-pill .upd-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; min-width: 0; }
-.upd-banner.upd-pill .upd-txt b { font-size: 14px; }
-.upd-banner.upd-pill .upd-txt small { font-size: 11.5px; opacity: .8; font-weight: 600; }
-.upd-banner.upd-pill .upd-row { flex: 0 0 auto; flex-wrap: nowrap; gap: 8px; align-items: center; }
-.upd-banner.upd-pill .upd-later { width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 16px; line-height: 1; border: 1px solid rgba(255,255,255,.35); }
+.upd-banner.upd-pill { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; border-radius: 16px; background: #0c2a25; color: #f4eed9; border: 1px solid var(--gold); font-size: 13px; }
+.upd-banner.upd-pill .upd-ic { display: flex; color: var(--gold-2); width: 28px; height: 28px; }
+.upd-banner.upd-pill .upd-txt { flex: 1 1 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; min-width: 0; }
+.upd-banner.upd-pill .upd-txt b { font-size: 13.5px; }
+.upd-banner.upd-pill .upd-txt small { font-size: 11px; opacity: .8; font-weight: 600; }
+.upd-banner.upd-pill .upd-row { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; align-items: center; }
+.upd-banner.upd-pill .upd-go { padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+.upd-banner.upd-pill .upd-later { width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; border: 1px solid rgba(255,255,255,.35); }
 '''
 CSSMARK = ".upd-banner .upd-later { border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: 6px 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }\n"
 
