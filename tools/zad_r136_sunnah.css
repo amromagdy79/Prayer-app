@@ -1,0 +1,43 @@
+.sn-wrap{display:grid;gap:14px;padding-bottom:20px}
+.sn-hero{border-radius:20px;padding:18px 18px 16px;color:#fff;background:linear-gradient(160deg,var(--hero-1),var(--hero-2));position:relative;overflow:hidden;border-bottom:3px solid var(--gold)}
+.sn-hero h2{margin:0;font-family:"Amiri",serif;font-size:30px;color:var(--gold-2)}
+.sn-hero p{margin:4px 0 0;font-size:14px;opacity:.85}
+.sn-hero svg{position:absolute;left:10px;top:8px;opacity:.9}
+.sn-card{background:var(--surface);border:2px solid var(--gold);border-radius:20px;padding:16px;box-shadow:var(--shadow);position:relative}
+.sn-card:before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1px solid var(--gold);border-radius:15px;opacity:.5;pointer-events:none}
+.sn-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--muted);margin:0 0 8px 6px}
+.sn-chip.g{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.sn-text{font-family:"Amiri",serif;font-size:27px;line-height:2.15;text-align:center;color:var(--ink);margin:6px 2px 10px}
+.sn-text.long{font-size:22px;line-height:2.05}
+.sn-meta{text-align:center;font-size:15px;color:var(--muted);margin:2px 0 12px}
+.sn-meta b{color:var(--ink)}
+.sn-badge{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:8px;padding:1px 10px;font-size:13px;margin-inline-start:8px}
+.sn-btn{display:block;width:100%;min-height:52px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:19px;margin:8px 0 0;cursor:pointer}
+.sn-btn.p{background:var(--accent);color:var(--on-accent)}
+.sn-btn.p.done{background:var(--gold);color:var(--gold-ink)}
+.sn-btn.s{background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:46px;font-size:17px}
+.sn-sec{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.sn-sec h3{margin:0 0 8px;font-size:19px;color:var(--ink)}
+.sn-flag{background:rgb(180 138 44 / .15);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.sn-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sn-stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:center;padding:10px 4px}
+.sn-stat b{display:block;font-size:30px;color:var(--accent);font-family:"Amiri",serif}
+.sn-stat span{font-size:13px;color:var(--muted)}
+.sn-week{display:flex;justify-content:space-between;gap:4px;margin-top:6px}
+.sn-day{text-align:center;font-size:12px;color:var(--muted);flex:1}
+.sn-dot{width:38px;height:38px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.sn-dot.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:700}
+.sn-dot.today{border-color:var(--accent);color:var(--accent);font-weight:700}
+.sn-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;text-align:right;font:inherit;color:var(--ink);cursor:pointer}
+.sn-row:first-of-type{border-top:0}
+.sn-row[disabled]{opacity:.55;cursor:default}
+.sn-num{flex:0 0 40px;height:40px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-family:"Amiri",serif}
+.sn-row .t{font-family:"Amiri",serif;font-size:19px;display:block;font-weight:700}
+.sn-row .m{font-size:13px;color:var(--muted);display:block}
+.sn-row.cur .sn-num{background:var(--gold);color:var(--gold-ink)}
+.sn-note{text-align:center;font-size:13px;color:var(--muted)}
+.sn-home{display:flex;align-items:center;gap:12px;width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;border:2px solid var(--gold);background:var(--surface)}
+.sn-home svg{flex:0 0 52px}
+.sn-home .h{font-size:13px;color:var(--muted);display:block}
+.sn-home .t{font-family:"Amiri",serif;font-size:21px;font-weight:700;display:block}
+.sn-home .s{font-size:13px;color:var(--accent);display:block;margin-top:2px}
