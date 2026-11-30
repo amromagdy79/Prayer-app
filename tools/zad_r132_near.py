@@ -147,12 +147,13 @@ edit("native/AdhanNotifierPlugin.java", [
 ])
 
 # ---------------- web: settings + state ----------------
-HTML_NEW = '''    <div id="alertPrompt" style="margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--gold);background:rgba(200,160,60,.12)">
-      <b>فعّل تنبيهات الصلاة</b>
-      <p class="muted" style="margin:6px 0 10px">التنبيهات دي مقفولة لحد ما تشغّلها من تحت. ولو الموبايل بيقفل التطبيق: خلّي الإشعارات مسموحة، والبطارية للتطبيق «بدون قيود».</p>
-      <button class="btn" id="alertPromptOk" type="button">تمام</button>
-    </div>
-    <div class="row" style="margin-top:14px">
+PROMPT_HTML = '''  <div id="alertPrompt" style="margin:12px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--gold);background:rgba(200,160,60,.12)">
+    <b>فعّل تنبيهات الصلاة</b>
+    <p class="muted" style="margin:6px 0 10px">التنبيهات دي مقفولة لحد ما تشغّلها من «الأذان والصوت». ولو الموبايل بيقفل التطبيق: خلّي الإشعارات مسموحة، والبطارية للتطبيق «بدون قيود».</p>
+    <button class="btn" id="alertPromptOk" type="button">تمام</button>
+  </div>
+  <nav class="sg-menu" id="sgMenu" aria-label="أقسام الإعدادات">'''
+HTML_NEW = '''    <div class="row" style="margin-top:14px">
       <span class="lbl">تنبيه «اقتربت صلاة…» قبل الأذان بربع ساعة</span>
       <label class="switch"><input type="checkbox" id="nearOn" aria-label="تنبيه اقتربت الصلاة"><span></span></label>
     </div>
@@ -173,6 +174,8 @@ JS_NEW = '''    })(chips[i]);
     })();'''
 edit("index.html", [
  ('    <div class="row" style="margin-top:14px">\n      <span class="lbl">تنبيه «حان الآن وقت أذان…» قبل الأذان</span>', HTML_NEW),
+ ('  <nav class="sg-menu" id="sgMenu" aria-label="أقسام الإعدادات">', PROMPT_HTML),
+ ('    document.getElementById("sgMenu").hidden = !!g;', '    document.getElementById("sgMenu").hidden = !!g;\n    var apr = document.getElementById("alertPrompt"); if (apr) apr.hidden = !!g || !!state.alertPromptSeen;'),
  ('    })(chips[i]);', JS_NEW),
  ('preAnnOn: false, preAnnMin: 2,', 'preAnnOn: false, preAnnMin: 2, nearOn: false, alertSilent: false, alertPromptSeen: false,'),
  ('      if (s && [1, 2, 5, 10].indexOf(s.preAnnMin) >= 0) state.preAnnMin = s.preAnnMin;',
