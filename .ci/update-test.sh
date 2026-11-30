@@ -13,5 +13,5 @@ for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb 
 echo "default REQUEST_INSTALL_PACKAGES: $(adb shell appops get $PKG REQUEST_INSTALL_PACKAGES)"
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 20
-node .ci/update-test.mjs || echo "TEST SCRIPT FAILED"
+node .ci/update-test2.mjs || echo "TEST SCRIPT FAILED"
 adb logcat -d > logcat.txt
