@@ -49,6 +49,7 @@ jobs:
           python3 tools/zad_r131_slim.py
           python3 tools/zad_r132_near.py
           python3 tools/zad_r127_hadith.py index.html
+          python3 tools/zad_r133_web.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -379,6 +380,9 @@ jobs:
           PY
           grep -q "RadioService" android/app/src/main/AndroidManifest.xml && grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" android/app/src/main/AndroidManifest.xml
           echo "Native setup done"
+
+      - name: Home-screen widgets
+        run: python3 tools/zad_r133_widgets.py
 
       - name: Support files for in-app updates
         run: |
