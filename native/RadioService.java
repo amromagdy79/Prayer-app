@@ -65,6 +65,7 @@ public class RadioService extends Service {
     private AudioManager am;
     private AudioFocusRequest focusRequest;
     private boolean focused = false;
+    private boolean pausedByFocus = false;
 
     // ---------- called from the plugin ----------
     public static boolean isPlaying() {
@@ -113,6 +114,7 @@ public class RadioService extends Service {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             userStopped = true;
+            try { getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("playing", false).apply(); } catch (Throwable t) { }
             releaseAll();
             abandonFocus();
             stopForeground(true);
@@ -120,6 +122,7 @@ public class RadioService extends Service {
             return START_NOT_STICKY;
         }
         if (ACTION_PAUSE.equals(action)) {
+            pausedByFocus = false;
             if (player != null) player.setPlayWhenReady(false);
             updateNotification();
             return START_STICKY;
@@ -136,9 +139,9 @@ public class RadioService extends Service {
             url = intent.getStringExtra(EXTRA_URL);
             gain = intent.getIntExtra(EXTRA_GAIN, gainMb);
         } else {
-            // restarted by the system after being killed: resume what the user was listening to
-            if (userStopped) { stopSelf(); return START_NOT_STICKY; }
+            // restarted by the system after being killed: resume only if it was playing when killed
             SharedPreferences sp = getSharedPreferences(PREF, MODE_PRIVATE);
+            if (userStopped || !sp.getBoolean("playing", false)) { stopSelf(); return START_NOT_STICKY; }
             url = sp.getString(PREF_URL, "");
             gain = sp.getInt(PREF_GAIN, 900);
         }
@@ -148,7 +151,7 @@ public class RadioService extends Service {
         currentUrl = url;
         try {
             SharedPreferences sp = getSharedPreferences(PREF, MODE_PRIVATE);
-            sp.edit().putString(PREF_URL, url).putInt(PREF_GAIN, gainMb).apply();
+            sp.edit().putString(PREF_URL, url).putInt(PREF_GAIN, gainMb).putBoolean("playing", true).apply();
         } catch (Throwable t) { }
 
         play(url);
@@ -323,12 +326,15 @@ public class RadioService extends Service {
                             @Override public void onAudioFocusChange(int change) {
                                 if (player == null) return;
                                 if (change == AudioManager.AUDIOFOCUS_LOSS) {
+                                    pausedByFocus = false;
                                     player.setPlayWhenReady(false);
                                     AdhanNotifierPlugin.radioEvent("paused", false);
                                 } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                                    pausedByFocus = true;
                                     player.setPlayWhenReady(false);
                                 } else if (change >= AudioManager.AUDIOFOCUS_GAIN) {
-                                    player.setPlayWhenReady(true);
+                                    // resume only after a transient loss we paused for, and never after the user stopped the radio
+                                    if (!userStopped && pausedByFocus) { pausedByFocus = false; player.setPlayWhenReady(true); }
                                 }
                             }
                         }).build();
@@ -414,3 +420,4 @@ public class RadioService extends Service {
         return b.build();
     }
 }
+
