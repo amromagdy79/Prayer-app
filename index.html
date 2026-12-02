@@ -4864,27 +4864,29 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       var g = cv.getContext("2d");
       g.direction = "rtl";
       function rp(rx, ry, w, h, r) { g.beginPath(); g.moveTo(rx + r, ry); g.arcTo(rx + w, ry, rx + w, ry + h, r); g.arcTo(rx + w, ry + h, rx, ry + h, r); g.arcTo(rx, ry + h, rx, ry, r); g.arcTo(rx, ry, rx + r, ry, r); g.closePath(); }
-      var bg = g.createLinearGradient(0, 0, 0, 1350);
-      bg.addColorStop(0, "#0b4a43"); bg.addColorStop(1, "#0e5b50");
-      g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
-      g.fillStyle = "#fbf7ec"; rp(70, 170, 940, 1010, 36); g.fill();
-      g.strokeStyle = "#b8923e"; g.lineWidth = 5; rp(70, 170, 940, 1010, 36); g.stroke();
-      g.lineWidth = 2; rp(92, 192, 896, 966, 26); g.stroke();
+      var skin = window.zaidSkin || null;
+      if (skin) { skin.bg(g); skin.frame(g); skin.top(g, "مواقيت الصلاة"); }
+      else {
+        var bg = g.createLinearGradient(0, 0, 0, 1350);
+        bg.addColorStop(0, "#0b4a43"); bg.addColorStop(1, "#0e5b50");
+        g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+        g.textAlign = "center";
+        g.fillStyle = "#e8cd8a"; g.font = "46px Amiri, serif"; g.fillText("زاد المؤمن", 540, 118);
+      }
       g.textAlign = "center";
-      g.fillStyle = "#e8cd8a"; g.font = "46px Amiri, serif"; g.fillText("زاد المؤمن", 540, 118);
-      g.fillStyle = "#1f1a10"; g.font = "bold 56px Tajawal, sans-serif"; g.fillText(c.n, 540, 300);
-      g.fillStyle = "#566a62"; g.font = "38px Tajawal, sans-serif"; g.fillText(fmtDate.format(now), 540, 360);
-      var y = 480;
+      g.fillStyle = "#fff7de"; g.font = "bold 58px Tajawal, sans-serif"; g.fillText(c.n, 540, 400);
+      g.fillStyle = "#cfe3dc"; g.font = "36px Tajawal, sans-serif"; g.fillText(fmtDate.format(now), 540, 452);
+      var y = 566;
       rows.forEach(function (p) {
-        g.fillStyle = "rgba(14,91,80,0.10)"; rp(100, y - 58, 880, 92, 18); g.fill();
-        g.textAlign = "right"; g.fillStyle = "#1f1a10"; g.font = "bold 48px Tajawal, sans-serif"; g.fillText(p.k, 940, y + 10);
-        g.textAlign = "left"; g.fillStyle = "#0e5b50"; g.fillText(fmtHM(p.t), 140, y + 10);
-        y += 112;
+        g.fillStyle = "rgba(251,247,236,0.09)"; rp(120, y - 54, 840, 84, 18); g.fill();
+        g.textAlign = "right"; g.fillStyle = "#fff7de"; g.font = "bold 46px Tajawal, sans-serif"; g.fillText(p.k, 910, y + 10);
+        g.textAlign = "left"; g.fillStyle = "#f3d98a"; g.fillText(fmtHM(p.t), 170, y + 10);
+        y += 100;
       });
-      g.textAlign = "center"; g.fillStyle = "#566a62"; g.font = "30px Tajawal, sans-serif";
-      g.fillText("تطوير وتوثيق عَمْرو مَجْدِي مُحَمَّد", 540, 1130);
-      g.fillStyle = "#e8cd8a"; g.font = "30px Tajawal, sans-serif";
-      g.fillText("زاد المؤمن، معاك في يومك وعبادتك", 540, 1250);
+      g.textAlign = "center"; g.fillStyle = "#f3d98a"; g.font = "30px Tajawal, sans-serif";
+      g.fillText("تطوير وتوثيق", 540, 1160);
+      g.fillStyle = "#a9c7bd"; g.font = "34px Tajawal, sans-serif";
+      g.fillText("زاد المؤمن، معاك في يومك وعبادتك", 540, 1274);
       var copyTxt = "مواقيت الصلاة · " + c.n + "\n" + fmtDate.format(now) + "\n" + rows.map(function (p) { return p.k + ": " + fmtHM(p.t); }).join("\n");
       if (window.zaidShowCard) { window.zaidShowCard({ canvas: cv, lines: [copyTxt], size: 0 }, "mawaqit.png", copyTxt); return; }
       cv.toBlob(function (blob) {
@@ -4900,7 +4902,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       }, "image/png");
     }
     var fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load("52px Tajawal"), document.fonts.load("96px Amiri")]) : Promise.resolve();
-    fontsReady.catch(function () {}).then(draw);
+    Promise.all([fontsReady.catch(function () {}), (window.zaidSkin ? window.zaidSkin.ready : Promise.resolve())]).then(draw);
   });
 
   // ---------- Extra reminders: witr, istighfar, floating adhkar ----------
@@ -6337,6 +6339,17 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
 
   // ----- share cards (drawn on a canvas on this device)
   var W = 1080, H = 1350;
+  // Approved share-card identity (mockup share-2d5e18ee): deep green radial, gold double frame,
+  // emblem + «زاد المؤمن» at the top, ornament, ivory body, gold source, muted slogan at the bottom.
+  var GOLD = "#d9b25f", GOLD_SOFT = "rgba(217,178,95,0.55)", IVORY = "#fff7de", MUTED = "#a9c7bd";
+  var SUB = "#cfe3dc", GOLD_TXT = "#f3d98a", NOTE = "#e7efe9";
+  var SLOGAN = "زاد المؤمن، معاك في يومك وعبادتك";
+  var emblemImg = new Image(), emblemOk = false;
+  var emblemReady = new Promise(function (res) {
+    emblemImg.onload = function () { emblemOk = true; res(); };
+    emblemImg.onerror = function () { res(); };
+  });
+  emblemImg.src = "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAyNCAxMDI0IiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZ3oiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWU3YTY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iIzBmNTQ0NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzJmMjkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmJlN2ExIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M4OTUzYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxtYXNrIGlkPSJjcmVzIj4KICAgICAgPHJlY3Qgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIgZmlsbD0iI2ZmZiIvPgogICAgICA8Y2lyY2xlIGN4PSI1NTUiIGN5PSIzMDAiIHI9Ijg0IiBmaWxsPSIjMDAwIi8+CiAgICA8L21hc2s+CiAgPC9kZWZzPjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIyMzAiIGZpbGw9InVybCgjYmd6KSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNTApIj4KICA8Y2lyY2xlIGN4PSI1MTIiIGN5PSIzMDAiIHI9Ijk2IiBmaWxsPSJ1cmwoI2dvbGQpIiBtYXNrPSJ1cmwoI2NyZXMpIi8+CiAgPHBvbHlnb24gcG9pbnRzPSI2MjAsMjI0IDYyNi41LDI0MS4xIDY0NC43LDI0MiA2MzAuNSwyNTMuNCA2MzUuMywyNzEgNjIwLDI2MSA2MDQuNywyNzEgNjA5LjUsMjUzLjQgNTk1LjMsMjQyIDYxMy41LDI0MS4xIiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgPCEtLSBib29rIC0tPgogIDxwYXRoIGQ9Ik01MTIgNDcwIFE0MDAgNDMyIDIzMiA0NjIgTDIzMiA1OTYgUTQwMCA1NjYgNTEyIDYwNCBaIiBmaWxsPSIjZmJmNmU2IiBzdHJva2U9InVybCgjZ29sZCkiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNNTEyIDQ3MCBRNjI0IDQzMiA3OTIgNDYyIEw3OTIgNTk2IFE2MjQgNTY2IDUxMiA2MDQgWiIgZmlsbD0iI2ZiZjZlNiIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTIzMiA2MDQgUTUxMiA1NDAgNzkyIDYwNCBMNzkyIDYyNiBRNTEyIDU3MiAyMzIgNjI2IFoiIGZpbGw9InVybCgjZ29sZCkiLz4KICA8IS0tIGRvbWUgb24gdGhlIHBhZ2VzIC0tPgogIDxwYXRoIGQ9Ik00NDYgNTQwIEE2NiA2NiAwIDAgMSA1NzggNTQwIFoiIGZpbGw9InVybCgjZ29sZCkiLz4KICA8cmVjdCB4PSI0MzYiIHk9IjUzNiIgd2lkdGg9IjE1MiIgaGVpZ2h0PSIxNCIgcng9IjYiIGZpbGw9InVybCgjZ29sZCkiLz4KICA8cmVjdCB4PSI1MDciIHk9IjQ0NiIgd2lkdGg9IjEwIiBoZWlnaHQ9IjI0IiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgPCEtLSBwcmF5ZXIgYmVhZHMgLS0+CiAgPHBhdGggZD0iTTMzMCA2MDAgUTUxMiA3NjAgNjk0IDYwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9IjAuOCIvPgogIDxjaXJjbGUgY3g9IjMzMC4wIiBjeT0iNjAwLjAiIHI9IjExIiBmaWxsPSJ1cmwoI2dvbGQpIi8+PGNpcmNsZSBjeD0iMzU2LjAiIGN5PSI2MjEuMiIgcj0iMTEiIGZpbGw9InVybCgjZ29sZCkiLz48Y2lyY2xlIGN4PSIzODIuMCIgY3k9IjYzOS4yIiByPSIxMSIgZmlsbD0idXJsKCNnb2xkKSIvPjxjaXJjbGUgY3g9IjQwOC4wIiBjeT0iNjUzLjkiIHI9IjExIiBmaWxsPSJ1cmwoI2dvbGQpIi8+PGNpcmNsZSBjeD0iNDM0LjAiIGN5PSI2NjUuMyIgcj0iMTEiIGZpbGw9InVybCgjZ29sZCkiLz48Y2lyY2xlIGN4PSI0NjAuMCIgY3k9IjY3My41IiByPSIxMSIgZmlsbD0idXJsKCNnb2xkKSIvPjxjaXJjbGUgY3g9IjQ4Ni4wIiBjeT0iNjc4LjQiIHI9IjExIiBmaWxsPSJ1cmwoI2dvbGQpIi8+PGNpcmNsZSBjeD0iNTEyLjAiIGN5PSI2ODAuMCIgcj0iMTEiIGZpbGw9InVybCgjZ29sZCkiLz48Y2lyY2xlIGN4PSI1MzguMCIgY3k9IjY3OC40IiByPSIxMSIgZmlsbD0idXJsKCNnb2xkKSIvPjxjaXJjbGUgY3g9IjU2NC4wIiBjeT0iNjczLjUiIHI9IjExIiBmaWxsPSJ1cmwoI2dvbGQpIi8+PGNpcmNsZSBjeD0iNTkwLjAiIGN5PSI2NjUuMyIgcj0iMTEiIGZpbGw9InVybCgjZ29sZCkiLz48Y2lyY2xlIGN4PSI2MTYuMCIgY3k9IjY1My45IiByPSIxMSIgZmlsbD0idXJsKCNnb2xkKSIvPjxjaXJjbGUgY3g9IjY0Mi4wIiBjeT0iNjM5LjIiIHI9IjExIiBmaWxsPSJ1cmwoI2dvbGQpIi8+PGNpcmNsZSBjeD0iNjY4LjAiIGN5PSI2MjEuMiIgcj0iMTEiIGZpbGw9InVybCgjZ29sZCkiLz48Y2lyY2xlIGN4PSI2OTQuMCIgY3k9IjYwMC4wIiByPSIxMSIgZmlsbD0idXJsKCNnb2xkKSIvPgogIDwvZz4KPC9zdmc+";
   function rr(x, rx, ry, w, h, r) { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + w, ry, rx + w, ry + h, r); x.arcTo(rx + w, ry + h, rx, ry + h, r); x.arcTo(rx, ry + h, rx, ry, r); x.arcTo(rx, ry, rx + w, ry, r); x.closePath(); }
   function wrap(x, text, maxW) {
     var words = String(text).split(/\s+/).filter(Boolean), lines = [], cur = "";
@@ -6348,44 +6361,80 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     return lines;
   }
   // Largest size that fits: the text is never cut. Returns null if even the smallest size does not fit.
-  function fit(x, text, maxW, maxH, extra, sizes) {
+  function fit(x, text, maxW, maxH, extra, sizes, mkFont) {
+    mkFont = mkFont || function (s) { return s + "px Amiri, 'Traditional Arabic', serif"; };
     for (var size = sizes[0]; size >= sizes[1]; size -= 2) {
-      x.font = size + "px Amiri, 'Traditional Arabic', serif";
+      x.font = mkFont(size);
       var lines = wrap(x, text, maxW), lh = Math.round(size * 1.7);
       if ((lines.length + (extra || 0)) * lh <= maxH) return { size: size, lines: lines, lh: lh };
     }
     return null;
   }
+  function paintBg(x) {
+    var g = x.createRadialGradient(W / 2, 0, 60, W / 2, 0, 1500);
+    g.addColorStop(0, "#1d7563"); g.addColorStop(0.45, "#0f5446"); g.addColorStop(1, "#072f29");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  function paintFrame(x) {
+    x.strokeStyle = GOLD; x.lineWidth = 5; rr(x, 32, 32, W - 64, H - 64, 40); x.stroke();
+    x.strokeStyle = GOLD_SOFT; x.lineWidth = 2; rr(x, 46, 46, W - 92, H - 92, 29); x.stroke();
+  }
+  function paintTop(x, label) {
+    x.font = "bold 63px Amiri, serif";
+    var t1w = x.measureText("زاد المؤمن").width;
+    var ew = emblemOk ? 140 : 0, gap = emblemOk ? 32 : 0;
+    var rx = W / 2 + (ew + gap + t1w) / 2;
+    if (emblemOk) x.drawImage(emblemImg, rx - ew, 81, ew, ew);
+    x.textAlign = "right"; x.direction = "rtl";
+    x.fillStyle = GOLD_TXT; x.font = "bold 63px Amiri, serif";
+    x.fillText("زاد المؤمن", rx - ew - gap, label ? 140 : 162);
+    if (label) { x.fillStyle = SUB; x.font = "45px Tajawal, sans-serif"; x.fillText(label, rx - ew - gap, 205); }
+    x.textAlign = "center";
+  }
   function renderCard(o) {
     var c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d");
     x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "alphabetic";
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b4a43"); g.addColorStop(1, "#0e5b50");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = "#fbf7ec"; rr(x, 70, 170, 940, 1010, 36); x.fill();
-    x.strokeStyle = "#b8923e"; x.lineWidth = 5; rr(x, 70, 170, 940, 1010, 36); x.stroke();
-    x.lineWidth = 2; rr(x, 92, 192, 896, 966, 26); x.stroke();
-    x.fillStyle = "#e8cd8a"; x.font = "46px Amiri, serif"; x.fillText("زاد المؤمن", W / 2, 118);
-    // body text area: 240..1000; reference line and source sit below it
-    var body = fit(x, o.body, o.center ? 800 : 860, 760, o.mark ? 1 : 0, [o.center ? 64 : 72, 24]);
+    paintBg(x); paintFrame(x); paintTop(x, o.label || "");
+    x.fillStyle = GOLD; x.font = "50px Amiri, serif"; x.fillText("﴿ ✦ ﴾", W / 2, 320);
+    var AREA_TOP = 380, AREA_BOT = 1080;
+    var bodyFam = o.quran
+      ? function (s) { return s + "px 'Amiri Quran', Amiri, serif"; }
+      : function (s) { return "bold " + s + "px Amiri, 'Traditional Arabic', serif"; };
+    var noteF = null, noteH = 0, gap = 30, markH = o.mark ? 96 : 0;
+    if (o.note) {
+      noteF = fit(x, o.note, 880, 10000, 0, [50, 30]);
+      if (noteF) noteH = noteF.lines.length * Math.round(noteF.size * 1.8);
+    }
+    var body = fit(x, o.body, 900, AREA_BOT - AREA_TOP - noteH - (noteH ? gap : 0) - markH, 0, [o.quran ? 76 : 80, 26], bodyFam);
     if (!body) return { error: "النص أطول من المساحة. اختار آية أقصر أو قسّم الذكر." };
-    x.fillStyle = "#1f1a10"; var y = 250 + body.size;
-    if (o.center) { y += Math.max(0, Math.round((760 - body.lines.length * body.lh) / 2)) - 40; }
-    body.lines.forEach(function (ln) { x.font = body.size + "px Amiri, serif"; x.fillText(ln, W / 2, y); y += body.lh; });
+    body.lh = Math.round(body.size * (o.quran ? 1.9 : 1.75));
+    var total = body.lines.length * body.lh + markH + (noteH ? gap + noteH : 0);
+    var y = AREA_TOP + Math.max(0, Math.round((AREA_BOT - AREA_TOP - total) / 2)) + body.size;
+    x.fillStyle = IVORY;
+    body.lines.forEach(function (ln) { x.font = bodyFam(body.size); x.fillText(ln, W / 2, y); y += body.lh; });
     if (o.mark) {
       // ayah number inside a drawn ring: independent of which fonts the device has
-      var cy = y - body.lh / 2 + 6;
-      x.strokeStyle = "#b8923e"; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, cy, 34, 0, Math.PI * 2); x.stroke();
-      x.fillStyle = "#7a5a1c"; x.font = "34px Amiri, 'Traditional Arabic', serif"; x.fillText(o.mark, W / 2, cy + 12);
-      y += body.lh;
+      var cy = y - Math.round(body.lh * 0.3) + 14;
+      x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, cy, 36, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = GOLD_TXT; x.font = "36px Amiri, 'Traditional Arabic', serif"; x.fillText(o.mark, W / 2, cy + 13);
+      y = cy + 36 + 44;
     }
-    // reference
-    x.fillStyle = "#0e5b50";
-    var ref = fit(x, o.ref || "", 860, 120, 0, [36, 24]);
-    if (ref && ref.lines.length <= 2) { var ry = 1055; ref.lines.forEach(function (ln) { x.font = ref.size + "px Amiri, serif"; x.fillText(ln, W / 2, ry); ry += ref.lh; }); }
-    else if (o.ref) return { error: "اسم المصدر طويل. جرّب مرة تانية." };
-    x.fillStyle = "#566a62"; x.font = "26px Tajawal, sans-serif";
-    x.fillText(o.footer, W / 2, o.center ? 1132 : 1150);
+    if (noteF) {
+      y += gap;
+      x.fillStyle = NOTE;
+      noteF.lines.forEach(function (ln) { x.font = noteF.size + "px Amiri, 'Traditional Arabic', serif"; x.fillText(ln, W / 2, y); y += Math.round(noteF.size * 1.8); });
+    }
+    if (o.ref) {
+      var src = fit(x, o.ref, 900, 110, 0, [42, 26], function (s) { return s + "px Tajawal, sans-serif"; });
+      if (src && src.lines.length <= 2) {
+        x.fillStyle = GOLD_TXT;
+        var ry = src.lines.length === 1 ? 1160 : 1122;
+        src.lines.forEach(function (ln) { x.font = src.size + "px Tajawal, sans-serif"; x.fillText(ln, W / 2, ry); ry += src.lh; });
+      } else return { error: "اسم المصدر طويل. جرّب مرة تانية." };
+    }
+    if (o.credit) { x.fillStyle = MUTED; x.font = "30px Tajawal, sans-serif"; x.fillText(o.credit, W / 2, 1232); }
+    x.fillStyle = MUTED; x.font = "34px Tajawal, sans-serif"; x.fillText(SLOGAN, W / 2, o.credit ? 1282 : 1274);
     return { canvas: c, lines: body.lines, size: body.size };
   }
   function toPng(c) { return c.toDataURL("image/png"); }
@@ -6453,6 +6502,8 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     copyCurrentText();
   }
   function fontsReady() { try { return document.fonts && document.fonts.load ? document.fonts.load("48px Amiri") : Promise.resolve(); } catch (e) { return Promise.resolve(); } }
+  function ready() { return Promise.all([fontsReady(), emblemReady]); }
+  window.zaidSkin = { bg: paintBg, frame: paintFrame, top: paintTop, ready: emblemReady, slogan: SLOGAN };
 
   // ----- Fajr share cards: wording copied from sunnah.com (see refs), reference on every card
   var FAJR = [
@@ -6462,7 +6513,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
   ];
   window.zaidFajrCard = function (i) {
     var c = FAJR[i]; if (!c) return;
-    fontsReady().then(function () { showCard(renderCard({ body: c.body, ref: c.ref, footer: "نبدأ من فجر بكرة؟ · زاد المؤمن", center: true }), c.name, c.body + "\n" + c.ref); });
+    ready().then(function () { showCard(renderCard({ body: c.body, ref: c.ref, label: "نبدأ من فجر بكرة؟" }), c.name, c.body + "\n" + c.ref); });
   };
   document.querySelectorAll("[data-fajr]").forEach(function (b) { b.addEventListener("click", function () { window.zaidFajrCard(+b.getAttribute("data-fajr")); }); });
   var pageLines = [], pageNo = 0;
@@ -6482,26 +6533,28 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       var ln = pageLines[idx]; if (!ln) return;
       var name = "zaid-ayah-" + ln[0] + "-" + ln[1] + ".png";
       var ref = "سورة " + MUSHAF_DATA.S[ln[0] - 1].name + " · آية " + arN(ln[1]);
-      fontsReady().then(function () {
+      ready().then(function () {
         showCard(renderCard({
           body: ln[2],
           mark: arN(ln[1]),
           ref: ref,
-          footer: "نص القرآن: مشروع تنزيل، بترخيص Creative Commons BY 3.0"
+          label: "سورة " + MUSHAF_DATA.S[ln[0] - 1].name,
+          quran: true,
+          credit: "نص القرآن: مشروع تنزيل، بترخيص Creative Commons BY 3.0"
         }), name, ln[2] + " \uFD3F" + arN(ln[1]) + "\uFD3E" + "\n" + ref);
       });
     },
     dhikr: function (text, src, label) {
-      fontsReady().then(function () {
+      ready().then(function () {
         showCard(renderCard({
           body: text,
-          ref: src || label || "",
-          footer: "من أذكار زاد المؤمن"
+          ref: src || "",
+          label: label ? (label === "الْأَدْعِيَةُ" ? "أدعية" : "أذكار " + label) : ""
         }), "zaid-dhikr.png", text + (src ? "\n" + src : ""));
       });
     },
     card: function (body, ref, copyTxt, name) {
-      fontsReady().then(function () { showCard(renderCard({ body: body, ref: ref || "", footer: "زاد المؤمن", center: true }), name || "zaid-card.png", copyTxt || body || ""); });
+      ready().then(function () { showCard(renderCard({ body: body, ref: ref || "" }), name || "zaid-card.png", copyTxt || body || ""); });
     },
     ayahSV: function (s, v) {
       for (var i = 0; i < pageLines.length; i++) { if (pageLines[i][0] === s && pageLines[i][1] === v) { window.zaidShare.ayah(i); return; } }
