@@ -2525,7 +2525,7 @@ body.fm-on #view-adhkar { padding-bottom: 8px; } body.fm-on .credit, body.fm-on 
 
 <div id="selCard" hidden role="dialog" aria-label="خيارات الآية">
   <div class="sc-row" style="justify-content:space-between;margin:0"><strong id="selTitle"></strong><button class="btn ghost" id="selClose" type="button" aria-label="إغلاق">✕</button></div>
-  <div class="sc-row"><button class="btn" id="selCopyWord" type="button">نسخ الكلمة</button><button class="btn" id="selCopyAyah" type="button">نسخ الآية كاملة</button><button class="btn" id="selPlay" type="button">تشغيل الآية</button></div>
+  <div class="sc-row"><button class="btn" id="selCopyWord" type="button">نسخ الكلمة</button><button class="btn" id="selCopyAyah" type="button">نسخ الآية كاملة</button><button class="btn" id="selPlay" type="button">تشغيل الآية</button><button class="btn" id="selShareAyah" type="button">مشاركة الآية كصورة</button></div>
   <div class="sc-row"><select id="selTafEd" aria-label="التفسير" class="mq-search-in"><option value="ar-tafsir-muyassar">الميسر</option><option value="ar-tafsir-as-saadi">السعدي</option><option value="ar-tafsir-ibn-kathir">ابن كثير</option><option value="ar-tafsir-al-jalalayn">الجلالين</option></select><button class="btn" id="selTafBtn" type="button">تفسير الآية</button></div>
   <div class="sc-row"><span>من آية</span><input id="selFrom" class="mq-search-in" aria-label="من آية" type="number" min="1" inputmode="numeric"><span>إلى</span><input id="selTo" class="mq-search-in" aria-label="إلى آية" type="number" min="1" inputmode="numeric"><button class="btn" id="selPlayRange" type="button">شغّل النطاق</button><button class="btn ghost" id="selPlaySurah" type="button">السورة كاملة</button></div>
   <p class="muted" id="selMsg" style="margin:6px 0 0"></p><div class="sc-taf" id="selTaf" hidden></div>
@@ -3671,6 +3671,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     });
     document.getElementById("fajrShare").addEventListener("click", function () {
       var text = "انضم معايا لرجالة الفجر: 40 يوم نصلي الفجر في الجماعة. حمّل تطبيق زَادُ الْمُؤْمِنِ: " + window.ZAID_DL;
+      if (window.zaidShare && window.zaidShare.card) { window.zaidShare.card("رجالة الفجر: ٤٠ يوم نصلي الفجر في الجماعة", "ابدأ من فجر بكرة", text, "fajr-campaign.png"); return; }
       if (navigator.share) { navigator.share({ title: "رجالة الفجر", text: text }).catch(function () {}); return; }
       try { navigator.clipboard.writeText(text).then(function () { showAppToast("اتنسخ نص الحملة"); }, function () { showAppToast("مقدرناش ننسخ النص"); }); }
       catch (e) { showAppToast("مقدرناش ننسخ النص"); }
@@ -3924,7 +3925,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
   el.rsClose.addEventListener("click", closeReader);
   el.rsScrim.addEventListener("click", closeReader);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeReader(); });
-  var adhMode = "focus"; var fcMenu = false;
+  var adhMode = "list"; var fcMenu = false;
   try { var _am = localStorage.getItem("adhkar-mode"); if (_am === "list" || _am === "focus") adhMode = _am; } catch (e) {}
   var focusIdx = {};
   // Quran passages inside the adhkar: surah number, first and last ayah, and whether the item is only part of the ayah text.
@@ -4066,7 +4067,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     ring.setAttribute("role", "button"); ring.setAttribute("aria-label", "عدّ");
     bar1.appendChild(ring);
     bar1.appendChild(mk("نسخ", "", function (b) { copyText(item.t, b); }, "نسخ الذكر"));
-    bar1.appendChild(mk("مشاركة", "", function () { shareText(item.t); }, "مشاركة الذكر"));
+    bar1.appendChild(mk("مشاركة", "", function () { if (window.zaidShare) window.zaidShare.dhikr(item.t, item.src || "", cat.label || ""); else shareText(item.t); }, "مشاركة الذكر"));
     var next = mk("الذكر التالي \u2039", "nx", function () { focusIdx[key0] = Math.min(N - 1, cur + 1); renderAdhkar(); });
     next.disabled = cur === N - 1;
     bar1.appendChild(next);
@@ -4146,7 +4147,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       shareBtn.setAttribute("aria-label", "مشاركة الذكر");
       shareBtn.title = "مشاركة";
       shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
-      shareBtn.addEventListener("click", function () { shareText(item.t); });
+      shareBtn.addEventListener("click", function () { if (window.zaidShare) window.zaidShare.dhikr(item.t, item.src || "", cat.label || ""); else shareText(item.t); });
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "count";
@@ -4861,23 +4862,31 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       var cv = document.createElement("canvas");
       cv.width = 1080; cv.height = 1350;
       var g = cv.getContext("2d");
+      g.direction = "rtl";
+      function rp(rx, ry, w, h, r) { g.beginPath(); g.moveTo(rx + r, ry); g.arcTo(rx + w, ry, rx + w, ry + h, r); g.arcTo(rx + w, ry + h, rx, ry + h, r); g.arcTo(rx, ry + h, rx, ry, r); g.arcTo(rx, ry, rx + r, ry, r); g.closePath(); }
       var bg = g.createLinearGradient(0, 0, 0, 1350);
-      bg.addColorStop(0, "#1c3f7a"); bg.addColorStop(1, "#0b2550");
+      bg.addColorStop(0, "#0b4a43"); bg.addColorStop(1, "#0e5b50");
       g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+      g.fillStyle = "#fbf7ec"; rp(70, 170, 940, 1010, 36); g.fill();
+      g.strokeStyle = "#b8923e"; g.lineWidth = 5; rp(70, 170, 940, 1010, 36); g.stroke();
+      g.lineWidth = 2; rp(92, 192, 896, 966, 26); g.stroke();
       g.textAlign = "center";
-      g.fillStyle = "#f6c945"; g.font = "bold 96px Amiri, serif"; g.fillText("زاد المؤمن", 540, 170);
-      g.fillStyle = "#ffffff"; g.font = "44px Tajawal, sans-serif"; g.fillText(c.n, 540, 245);
-      g.fillText(fmtDate.format(now), 540, 305);
-      var y = 430;
+      g.fillStyle = "#e8cd8a"; g.font = "46px Amiri, serif"; g.fillText("زاد المؤمن", 540, 118);
+      g.fillStyle = "#1f1a10"; g.font = "bold 56px Tajawal, sans-serif"; g.fillText(c.n, 540, 300);
+      g.fillStyle = "#566a62"; g.font = "38px Tajawal, sans-serif"; g.fillText(fmtDate.format(now), 540, 360);
+      var y = 480;
       rows.forEach(function (p) {
-        g.fillStyle = "rgba(255,255,255,0.10)"; g.fillRect(90, y - 62, 900, 110);
-        g.textAlign = "right"; g.fillStyle = "#ffffff"; g.font = "bold 52px Tajawal, sans-serif"; g.fillText(p.k, 940, y + 12);
-        g.textAlign = "left"; g.fillStyle = "#f6c945"; g.fillText(fmtHM(p.t), 140, y + 12);
-        y += 130;
+        g.fillStyle = "rgba(14,91,80,0.10)"; rp(100, y - 58, 880, 92, 18); g.fill();
+        g.textAlign = "right"; g.fillStyle = "#1f1a10"; g.font = "bold 48px Tajawal, sans-serif"; g.fillText(p.k, 940, y + 10);
+        g.textAlign = "left"; g.fillStyle = "#0e5b50"; g.fillText(fmtHM(p.t), 140, y + 10);
+        y += 112;
       });
-      g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,0.85)"; g.font = "38px Amiri, serif";
-      g.fillText("تطوير وتوثيق", 540, 1262);
-      g.font = "bold 46px Amiri, serif"; g.fillText("عَمْرو مَجْدِي مُحَمَّد", 540, 1322);
+      g.textAlign = "center"; g.fillStyle = "#566a62"; g.font = "30px Tajawal, sans-serif";
+      g.fillText("تطوير وتوثيق عَمْرو مَجْدِي مُحَمَّد", 540, 1130);
+      g.fillStyle = "#e8cd8a"; g.font = "30px Tajawal, sans-serif";
+      g.fillText("زاد المؤمن، معاك في يومك وعبادتك", 540, 1250);
+      var copyTxt = "مواقيت الصلاة · " + c.n + "\n" + fmtDate.format(now) + "\n" + rows.map(function (p) { return p.k + ": " + fmtHM(p.t); }).join("\n");
+      if (window.zaidShowCard) { window.zaidShowCard({ canvas: cv, lines: [copyTxt], size: 0 }, "mawaqit.png", copyTxt); return; }
       cv.toBlob(function (blob) {
         if (!blob) return;
         var file = new File([blob], "mawaqit.png", { type: "image/png" });
@@ -6386,17 +6395,19 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
   function ensureOverlay() {
     if (ov) return ov;
     ov = document.createElement("div"); ov.className = "share-ov"; ov.hidden = true;
-    ov.innerHTML = '<div class="share-pan" role="dialog" aria-modal="true" aria-label="صورة للمشاركة"><img id="shareImg" alt="صورة للمشاركة"><p class="share-msg" id="shareMsg"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="shareGo" type="button">شارك الصورة</button><button class="btn ghost" id="shareClose" type="button">إغلاق</button></div></div>';
+    ov.innerHTML = '<div class="share-pan" role="dialog" aria-modal="true" aria-label="مشاركة"><img id="shareImg" alt="صورة للمشاركة"><p class="share-msg" id="shareMsg"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="shareGo" type="button">مشاركة كصورة</button><button class="btn ghost" id="shareCopy" type="button">نسخ النص</button><button class="btn ghost" id="shareTxt" type="button">مشاركة كنص</button><button class="btn ghost" id="shareClose" type="button">إغلاق</button></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener("click", function (e) { if (e.target === ov) ov.hidden = true; });
     $("shareClose").addEventListener("click", function () { ov.hidden = true; });
     $("shareGo").addEventListener("click", function () { shareCurrent(); });
+    $("shareCopy").addEventListener("click", function () { copyCurrentText(); });
+    $("shareTxt").addEventListener("click", function () { shareCurrentText(); });
     return ov;
   }
   var current = null;
-  function showCard(res, name) {
+  function showCard(res, name, copyTxt) {
     ensureOverlay();
-    if (res.error) { $("shareImg").removeAttribute("src"); $("shareMsg").textContent = res.error; ov.hidden = false; current = null; return; }
+    if (res.error) { $("shareImg").removeAttribute("src"); $("shareMsg").textContent = res.error; ov.hidden = false; current = null; $("shareCopy").hidden = true; $("shareTxt").hidden = true; return; }
     var url = toPng(res.canvas);
     var img = $("shareImg");
     img.src = url;
@@ -6404,7 +6415,9 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     img.dataset.lines = String(res.lines.length);
     img.dataset.joined = res.lines.join(" ");
     img.dataset.fit = "ok";
-    current = { url: url, name: name };
+    current = { url: url, name: name, copy: copyTxt || "" };
+    var hasCopy = !!current.copy;
+    $("shareCopy").hidden = !hasCopy; $("shareTxt").hidden = !hasCopy;
     $("shareMsg").textContent = "الصورة اتعملت على جهازك. اضغط شارك.";
     ov.hidden = false;
   }
@@ -6425,6 +6438,20 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
       var a = document.createElement("a"); a.href = current.url; a.download = current.name; document.body.appendChild(a); a.click(); a.remove();
     }).catch(function () { $("shareMsg").textContent = "مقدرناش نشارك الصورة دلوقتي."; });
   }
+  function copyCurrentText() {
+    if (!current || !current.copy) return;
+    var txt = current.copy;
+    var done = function () { $("shareMsg").textContent = "اتنسخ النص."; };
+    var fb = function () { var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { $("shareMsg").textContent = "مقدرناش ننسخ النص."; } document.body.removeChild(ta); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, fb); return; } } catch (e) {}
+    fb();
+  }
+  function shareCurrentText() {
+    if (!current || !current.copy) return;
+    var txt = window.zaidWithLink ? window.zaidWithLink(current.copy) : current.copy;
+    try { if (navigator.share) { navigator.share({ text: txt }).catch(function (err) { if (err && err.name === "AbortError") return; copyCurrentText(); }); return; } } catch (e) {}
+    copyCurrentText();
+  }
   function fontsReady() { try { return document.fonts && document.fonts.load ? document.fonts.load("48px Amiri") : Promise.resolve(); } catch (e) { return Promise.resolve(); } }
 
   // ----- Fajr share cards: wording copied from sunnah.com (see refs), reference on every card
@@ -6435,7 +6462,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
   ];
   window.zaidFajrCard = function (i) {
     var c = FAJR[i]; if (!c) return;
-    fontsReady().then(function () { showCard(renderCard({ body: c.body, ref: c.ref, footer: "نبدأ من فجر بكرة؟ · زاد المؤمن", center: true }), c.name); });
+    fontsReady().then(function () { showCard(renderCard({ body: c.body, ref: c.ref, footer: "نبدأ من فجر بكرة؟ · زاد المؤمن", center: true }), c.name, c.body + "\n" + c.ref); });
   };
   document.querySelectorAll("[data-fajr]").forEach(function (b) { b.addEventListener("click", function () { window.zaidFajrCard(+b.getAttribute("data-fajr")); }); });
   var pageLines = [], pageNo = 0;
@@ -6454,13 +6481,14 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
     ayah: function (idx) {
       var ln = pageLines[idx]; if (!ln) return;
       var name = "zaid-ayah-" + ln[0] + "-" + ln[1] + ".png";
+      var ref = "سورة " + MUSHAF_DATA.S[ln[0] - 1].name + " · آية " + arN(ln[1]);
       fontsReady().then(function () {
         showCard(renderCard({
           body: ln[2],
           mark: arN(ln[1]),
-          ref: "سورة " + MUSHAF_DATA.S[ln[0] - 1].name + " · آية " + arN(ln[1]),
+          ref: ref,
           footer: "نص القرآن: مشروع تنزيل، بترخيص Creative Commons BY 3.0"
-        }), name);
+        }), name, ln[2] + " \uFD3F" + arN(ln[1]) + "\uFD3E" + "\n" + ref);
       });
     },
     dhikr: function (text, src, label) {
@@ -6469,10 +6497,17 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
           body: text,
           ref: src || label || "",
           footer: "من أذكار زاد المؤمن"
-        }), "zaid-dhikr.png");
+        }), "zaid-dhikr.png", text + (src ? "\n" + src : ""));
       });
+    },
+    card: function (body, ref, copyTxt, name) {
+      fontsReady().then(function () { showCard(renderCard({ body: body, ref: ref || "", footer: "زاد المؤمن", center: true }), name || "zaid-card.png", copyTxt || body || ""); });
+    },
+    ayahSV: function (s, v) {
+      for (var i = 0; i < pageLines.length; i++) { if (pageLines[i][0] === s && pageLines[i][1] === v) { window.zaidShare.ayah(i); return; } }
     }
   };
+  window.zaidShowCard = showCard;
   if ($("ayahShare")) $("ayahShare").addEventListener("click", function () { window.zaidShare.ayah(+$("ayahPick").value || 0); });
 })();
 
@@ -6688,6 +6723,7 @@ MUSHAF_DATA.S.forEach(function (x, i) { if (SURAH_TASHKEEL[i]) x.name = SURAH_TA
   $("selClose").addEventListener("click", closeCard);
   $("selCopyWord").addEventListener("click", function () { if (sel && sel.word) copyText(sel.word, "اتنسخت الكلمة"); });
   $("selCopyAyah").addEventListener("click", function () { if (sel) copyText(ayahText(sel.s, sel.v), "اتنسخت الآية كاملة"); });
+  $("selShareAyah").addEventListener("click", function () { if (sel && window.zaidShare && window.zaidShare.ayahSV) window.zaidShare.ayahSV(sel.s, sel.v); });
   // tafsir of the ayah, looked up by the file's own ayah key (never by array position)
   $("selTafBtn").addEventListener("click", function () {
     if (!sel) return; var s = sel.s, v = sel.v, edv = $("selTafEd").value, out = $("selTaf");
