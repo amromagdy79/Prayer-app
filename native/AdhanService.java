@@ -423,6 +423,7 @@ public class AdhanService extends Service {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
             adhanNotifId = 5000 + idx;
+            try { getSharedPreferences("adhan", MODE_PRIVATE).edit().putInt("adhanNotifId", adhanNotifId).apply(); } catch (Exception e) { }
             NotificationCompat.Builder nb = new NotificationCompat.Builder(this, CH_ADHAN)
                     .setSmallIcon(R.drawable.ic_stat_prayer)
                     .setContentTitle("حان الآن وقت أذان " + name)
@@ -572,12 +573,19 @@ public class AdhanService extends Service {
     }
 
     private void stopPlayback() {
-        if (adhanNotifId != 0) {
+        int nid = adhanNotifId;
+        if (nid == 0) {
+            // the process may have been restarted while the adhan notification was showing:
+            // the field is gone, but the id was persisted when the notification was posted
+            try { nid = getSharedPreferences("adhan", MODE_PRIVATE).getInt("adhanNotifId", 0); } catch (Exception e) { }
+        }
+        if (nid != 0) {
             try {
                 NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) nm.cancel(adhanNotifId);
+                if (nm != null) nm.cancel(nid);
             } catch (Exception e) { }
             adhanNotifId = 0;
+            try { getSharedPreferences("adhan", MODE_PRIVATE).edit().remove("adhanNotifId").apply(); } catch (Exception e) { }
         }
         if (wake != null) {
             try { if (wake.isHeld()) wake.release(); } catch (Exception e) { }
@@ -773,3 +781,4 @@ public class AdhanService extends Service {
         return PendingIntent.getActivity(this, 0, launch, flags);
     }
 }
+
