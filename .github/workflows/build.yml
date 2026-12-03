@@ -55,6 +55,8 @@ jobs:
           python3 tools/zad_r136_sunnah.py
           python3 tools/zad_r137_yomak_move.py
           python3 tools/zad_r138_ttl.py
+          python3 tools/zad_r139_share.py
+          python3 tools/zad_r139_native.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
