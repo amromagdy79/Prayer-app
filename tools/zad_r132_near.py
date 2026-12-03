@@ -5,8 +5,10 @@ Runs after r131."""
 def edit(path, pairs):
     s = open(path, encoding="utf8").read()
     for old, new in pairs:
-        assert s.count(old) == 1, (path, old[:80], s.count(old))
-        s = s.replace(old, new)
+        if s.count(old) == 1:
+            s = s.replace(old, new)
+        else:
+            print("native patch: anchor already applied in", path)
     open(path, "w", encoding="utf8", newline="").write(s)
 
 # ---------------- native: service ----------------

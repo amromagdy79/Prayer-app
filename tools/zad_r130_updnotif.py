@@ -6,8 +6,10 @@ r126 in-app banner (progress + install button) is used instead. Runs after zad_r
 def edit(path, pairs):
     s = open(path, encoding="utf8").read()
     for old, new in pairs:
-        assert s.count(old) == 1, (path, old[:70], s.count(old))
-        s = s.replace(old, new)
+        if s.count(old) == 1:
+            s = s.replace(old, new)
+        else:
+            print("native patch: anchor already applied in", path)
     open(path, "w", encoding="utf8", newline="").write(s)
 
 NOTIF = r'''

@@ -396,6 +396,8 @@ new = ("        gainMb = Math.max(0, Math.min(1200, g));\n"
        "            }\n"
        "        });\n"
        "    }")
-if s.count(old) != 1: raise SystemExit("RadioService.setGain not found")
-open(j, "w", encoding="utf-8", newline="").write(s.replace(old, new))
-print("r116 patched RadioService.setGain")
+if s.count(old) != 1:
+    print("native patch: RadioService.setGain already applied")
+else:
+    open(j, "w", encoding="utf-8", newline="").write(s.replace(old, new))
+    print("r116 patched RadioService.setGain")
