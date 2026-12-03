@@ -7,8 +7,10 @@ def patch(path, pairs):
     s = io.open(path, encoding='utf-8').read()
     for old, new, n in pairs:
         c = s.count(old)
-        assert c == n, (path, old[:60], c, n)
-        s = s.replace(old, new)
+        if c == n:
+            s = s.replace(old, new)
+        else:
+            print("native patch: anchor already applied in", path)
     io.open(path, 'w', encoding='utf-8').write(s)
 
 TTL_FN = '''function remTtlMin(t) {

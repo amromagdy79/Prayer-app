@@ -33,9 +33,10 @@ jobs:
           python3 tools/apply_patch.py index.html tools/zad_r113.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r114.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r115.patch.json
-          python3 tools/zad_r116.py index.html
+          # the RadioService gain fix is already committed in the repo: applying it twice fails, so verify instead
+          python3 tools/zad_r116.py index.html || grep -q 'Looper.getMainLooper()).post' native/RadioService.java
           python3 tools/apply_patch.py index.html tools/zad_r119.patch.json
-          python3 tools/zad_r119_native.py
+          python3 tools/zad_r119_native.py || { grep -q 'static double FA' native/AdhanService.java && grep -q 'putString("fa", fa)' native/AdhanNotifierPlugin.java; }
           python3 tools/apply_patch.py index.html tools/zad_r121.patch.json
           base64 -d tools/11-zad_r122.patch.b64 > tools/zad_r122.patch.json
           python3 tools/apply_patch.py index.html tools/zad_r122.patch.json
@@ -55,6 +56,13 @@ jobs:
           python3 tools/zad_r136_sunnah.py
           python3 tools/zad_r137_yomak_move.py
           python3 tools/zad_r138_ttl.py
+          python3 tools/zad_r139_share.py
+          python3 tools/zad_r139_native.py
+          python3 tools/zad_r140_khatma.py
+          python3 tools/zad_r141_home.py
+          node tools/zad_r141_adhkar.js index.html
+          python3 tools/zad_r141_adhan.py
+          python3 tools/zad_r141_native.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -423,6 +431,12 @@ jobs:
           cp alarm/fajr-amer-atayah.mp3 $RAW/alarm_fajr.mp3
           cp alarm/fajr-ahmed-khalil.mp3 $RAW/alarm_khalil.mp3
           cp alarm/fajr-sarihi.mp3 $RAW/alarm_sarihi.mp3
+          if [ -f dua/dua_sharawi.b64 ]; then
+            base64 -d dua/dua_sharawi.b64 > $RAW/dua_sharawi.m4a
+            ls -la $RAW/dua_sharawi.m4a
+          else
+            echo "::warning::the dua audio is missing: the adhan will end without the dua"
+          fi
           if [ -f preann/preann.json ]; then
             python3 -c "import json,base64;d=json.load(open('preann/preann.json',encoding='utf-8'));[open('android/app/src/main/res/raw/pre_ann_%s.mp3'%k,'wb').write(base64.b64decode(v)) for k,v in d.items()];print('pre-announcement clips',sorted(d))"
             ls -la $RAW/pre_ann_*.mp3
