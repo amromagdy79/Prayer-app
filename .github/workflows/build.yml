@@ -64,6 +64,8 @@ jobs:
           python3 tools/zad_r141_adhan.py
           python3 tools/zad_r141_native.py
           python3 tools/zad_r142_adhkar_src.py index.html
+          python3 tools/zad_r143_intervals.py index.html
+          python3 tools/zad_r143_native.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
