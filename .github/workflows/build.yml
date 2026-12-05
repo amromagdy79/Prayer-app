@@ -68,6 +68,7 @@ jobs:
           python3 tools/zad_r144_wa3z.py index.html
           python3 tools/zad_r145_shuruq.py index.html
           python3 tools/zad_r147_notif_route.py index.html
+          python3 tools/zad_r148_apkname.py index.html
           python3 tools/zad_r143_native.py
           python3 tools/zad_r147_native.py
           cp index.html www/
@@ -574,10 +575,18 @@ jobs:
           name: app-release
           path: android/app/build/outputs/apk/release/app-release.apk
 
+      # r148: the build is app-release.apk now, but installed copies of the app (and the download page)
+      # still ask for app-debug.apk. Publish the same file under both names so no link breaks.
+      - name: Keep the old download name working
+        if: github.ref == 'refs/heads/main'
+        run: cp android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/app-debug.apk
+
       - name: Publish release for in-app updates
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: b${{ github.run_number }}
           name: زاد المؤمن ${{ github.run_number }}
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/app-debug.apk

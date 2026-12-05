@@ -19,7 +19,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           read NEW REST < .ci/near-trigger.txt
-          gh run download $NEW -n app-debug -D new
+          gh run download $NEW -n app-release -D new
           ls -la new
       - name: Enable KVM
         run: |

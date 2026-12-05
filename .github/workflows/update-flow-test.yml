@@ -19,8 +19,8 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           read OLD NEW < .ci/update-trigger.txt
-          gh run download $OLD -n app-debug -D old
-          gh run download $NEW -n app-debug -D new
+          gh run download $OLD -n app-release -D old
+          gh run download $NEW -n app-release -D new
           ls -la old new
       - name: Enable KVM
         run: |
