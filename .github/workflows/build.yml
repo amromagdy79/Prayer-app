@@ -482,6 +482,35 @@ jobs:
             echo "debug signing forced to stable keystore"
           fi
 
+      - name: Release signing on the same stable keystore
+        run: |
+          if [ -z "${{ secrets.DEBUG_KEYSTORE_B64 }}" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 is missing: a release build would be unsigned"
+            exit 1
+          fi
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                      shrinkResources false
+                      debuggable false
+                  }
+              }
+          }
+          GRADLE
+          echo "release signing configured on the stable keystore"
+
       - name: Add audio player library for the Quran radio
         run: |
           {
@@ -496,19 +525,19 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Show APK signature fingerprint (for debugging installs)
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          APK=android/app/build/outputs/apk/release/app-release.apk
           echo "APK size: $(stat -c %s $APK) bytes"
           keytool -printcert -jarfile $APK | grep -E "SHA256|Owner" || true
           echo "Build number: ${{ github.run_number }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: app-release
+          path: android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish release for in-app updates
         if: github.ref == 'refs/heads/main'
@@ -516,4 +545,4 @@ jobs:
         with:
           tag_name: b${{ github.run_number }}
           name: زاد المؤمن ${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: android/app/build/outputs/apk/release/app-release.apk
