@@ -69,8 +69,10 @@ jobs:
           python3 tools/zad_r145_shuruq.py index.html
           python3 tools/zad_r147_notif_route.py index.html
           python3 tools/zad_r148_apkname.py index.html
+          python3 tools/zad_r149_fixes.py index.html
           python3 tools/zad_r143_native.py
           python3 tools/zad_r147_native.py
+          python3 tools/zad_r149_native.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -451,7 +453,7 @@ jobs:
           cp native/pn_adhan.xml $RES/layout/pn_adhan.xml
           cp native/pn_radio.xml $RES/layout/pn_radio.xml
           mkdir -p $RES/drawable
-          cp native/pn_bg.xml native/pn_frame_name.xml native/pn_frame_time.xml native/pn_stop_btn.xml $RES/drawable/
+          cp native/pn_bg.xml native/pn_chip.xml native/pn_frame_name.xml native/pn_frame_time.xml native/pn_stop_btn.xml $RES/drawable/
           sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           grep -n "version" android/app/build.gradle
