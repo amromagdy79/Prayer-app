@@ -70,9 +70,12 @@ jobs:
           python3 tools/zad_r147_notif_route.py index.html
           python3 tools/zad_r148_apkname.py index.html
           python3 tools/zad_r149_fixes.py index.html
+          python3 tools/zad_r150_timefield.py index.html
+          python3 tools/zad_r151_adhan_test.py index.html
           python3 tools/zad_r143_native.py
           python3 tools/zad_r147_native.py
           python3 tools/zad_r149_native.py
+          python3 tools/zad_r152_fajr_route.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
