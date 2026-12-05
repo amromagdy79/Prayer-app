@@ -67,7 +67,9 @@ jobs:
           python3 tools/zad_r143_intervals.py index.html
           python3 tools/zad_r144_wa3z.py index.html
           python3 tools/zad_r145_shuruq.py index.html
+          python3 tools/zad_r147_notif_route.py index.html
           python3 tools/zad_r143_native.py
+          python3 tools/zad_r147_native.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -376,6 +378,39 @@ jobs:
                   registerPlugin(FloatPlugin.class);
                   super.onCreate(savedInstanceState);
                   getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                  readRoute(getIntent());
+              }
+
+              @Override
+              public void onNewIntent(android.content.Intent intent) {
+                  super.onNewIntent(intent);
+                  readRoute(intent);
+              }
+
+              // r147: the destination of the notification that opened (or woke) the app
+              private void readRoute(android.content.Intent it) {
+                  try {
+                      if (it == null) return;
+                      String r = it.getStringExtra("zadRoute");
+                      if (r == null || r.length() == 0) {
+                          String js = it.getStringExtra("LocalNotficationObject");
+                          if (js != null) {
+                              org.json.JSONObject o = new org.json.JSONObject(js);
+                              org.json.JSONObject ex = o.optJSONObject("extra");
+                              r = ex == null ? "" : ex.optString("r", "");
+                          }
+                      }
+                      if (r == null || r.length() == 0) return;
+                      AdhanNotifierPlugin.LAUNCH_ROUTE = r;   // the page takes it once, if it was still starting up
+                      final String rf = r;
+                      if (getBridge() != null && getBridge().getWebView() != null) {
+                          getBridge().getWebView().post(new Runnable() {
+                              public void run() {
+                                  try { getBridge().getWebView().evaluateJavascript("window.zaidRoute&&window.zaidRoute('" + rf + "')", null); } catch (Exception e) { }
+                              }
+                          });
+                      }
+                  } catch (Exception e) { }
               }
           }
           JAVA
