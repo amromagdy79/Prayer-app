@@ -326,6 +326,78 @@ late = """<script>
 })();
 </script>
 """
+
+# ---------- 6. a scrim behind the prayer name, one background per prayer, and the credits ----------
+rep(
+    "#adhanScreen .as-main{position:relative;margin:auto 0;text-align:center;padding:0 22px}",
+    "#adhanScreen .as-main{position:relative;z-index:0;margin:auto 0;text-align:center;padding:30px 20px}\n"
+    "#adhanScreen .as-main::before{content:'';position:absolute;left:-40%;right:-40%;top:-150px;bottom:-150px;"
+    "z-index:-1;pointer-events:none;background:radial-gradient(ellipse 52% 50% at 50% 50%,rgb(3 12 8 / .88) 0%,"
+    "rgb(3 12 8 / .70) 42%,rgb(3 12 8 / .26) 74%,rgb(3 12 8 / 0) 100%)}",
+    "adhan scrim behind the name",
+)
+
+rep(
+    "#adhanScreen .as-time{font-size:1.35rem;font-weight:800;color:#e8cd8a;margin-top:6px;letter-spacing:.5px}",
+    "#adhanScreen .as-time{font-size:1.35rem;font-weight:800;color:#e8cd8a;margin-top:6px;letter-spacing:.5px;text-shadow:0 1px 12px rgb(0 0 0 / .8)}",
+    "soft shadow under the adhan time",
+)
+
+rep(
+    '<div class="as-cred">\u0627\u0644\u062e\u0644\u0641\u064a\u0627\u062a: \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632 \u00b7 \u0631\u062e\u0635\u0629 \u062d\u0631\u0629</div>',
+    '<div class="as-cred" id="asCred">\u0627\u0644\u062e\u0644\u0641\u064a\u0627\u062a: \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632 \u00b7 \u0631\u062e\u0635\u0629 \u062d\u0631\u0629</div>',
+    "adhan credit line gets an id",
+)
+
+_PB = (
+    '  var AS_PB = {"\u0627\u0644\u0641\u062c\u0631":"adhan/fajr.jpg","\u0627\u0644\u0638\u0647\u0631":"adhan/dhuhr.jpg",'
+    '"\u0627\u0644\u0639\u0635\u0631":"adhan/asr.jpg","\u0627\u0644\u0645\u063a\u0631\u0628":"adhan/maghrib.jpg",'
+    '"\u0627\u0644\u0639\u0634\u0627\u0621":"adhan/isha.jpg"};\n'
+    '  var AS_PC = {"\u0627\u0644\u0641\u062c\u0631":"\u062a\u0635\u0648\u064a\u0631 andryn2006 \u00b7 CC BY-SA 2.0 \u00b7 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632",'
+    '"\u0627\u0644\u0638\u0647\u0631":"\u062a\u0635\u0648\u064a\u0631 Dosseman \u00b7 CC BY-SA 4.0 \u00b7 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632",'
+    '"\u0627\u0644\u0639\u0635\u0631":"\u062a\u0635\u0648\u064a\u0631 Dennis G. Jarvis \u00b7 CC BY-SA 2.0 \u00b7 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632",'
+    '"\u0627\u0644\u0645\u063a\u0631\u0628":"\u062a\u0635\u0648\u064a\u0631 Siraj Ul Hassan \u00b7 CC BY-SA 3.0 \u00b7 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632",'
+    '"\u0627\u0644\u0639\u0634\u0627\u0621":"\u062a\u0635\u0648\u064a\u0631 Benh Lieu Song \u00b7 CC BY-SA 3.0 \u00b7 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632"};\n'
+)
+rep(
+    "  function adhanScreenShow(name, ms, by) {",
+    _PB + "  function adhanScreenShow(name, ms, by) {",
+    "per-prayer background and credit tables",
+)
+
+rep(
+    '      asBg = (asBg + 1) % AS_BGS.length;\n'
+    '      var ph = asNode("asPhoto");\n'
+    '      if (ph) ph.style.backgroundImage = "url(\'" + AS_BGS[asBg] + "\')";',
+    '      var ph = asNode("asPhoto");\n'
+    '      var bgPick = AS_PB[name] || "";\n'
+    '      if (!bgPick) { asBg = (asBg + 1) % AS_BGS.length; bgPick = AS_BGS[asBg]; }\n'
+    '      if (ph) ph.style.backgroundImage = "url(\'" + bgPick + "\')";\n'
+    '      var crEl = asNode("asCred");\n'
+    '      if (crEl) crEl.textContent = AS_PC[name] || "\u0627\u0644\u062e\u0644\u0641\u064a\u0627\u062a: \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632 \u00b7 \u0631\u062e\u0635\u0629 \u062d\u0631\u0629";',
+    "adhan screen picks the prayer's own background",
+)
+
+_CRED_CARD = '''  <section class="card" data-sg="general">
+    <h2 class="h">\u0645\u0635\u0627\u062f\u0631 \u0627\u0644\u0635\u0648\u0631</h2>
+    <p class="muted" style="margin-bottom:10px">\u062e\u0644\u0641\u064a\u0627\u062a \u0634\u0627\u0634\u0629 \u0627\u0644\u0623\u0630\u0627\u0646 \u0635\u0648\u0631 \u0645\u0646 \u0648\u064a\u0643\u064a\u0645\u064a\u062f\u064a\u0627 \u0643\u0648\u0645\u0646\u0632\u060c \u0643\u0644 \u0648\u0627\u062d\u062f\u0629 \u0628\u0631\u062e\u0635\u062a\u0647\u0627. \u0627\u0644\u0636\u063a\u0637 \u0639\u0644\u0649 \u0627\u0633\u0645 \u0627\u0644\u0635\u0648\u0631\u0629 \u064a\u0641\u062a\u062d \u0635\u0641\u062d\u062a\u0647\u0627 \u0648\u0645\u0635\u062f\u0631\u0647\u0627.</p>
+'''
+_L = [
+ ("\u0627\u0644\u0641\u062c\u0631","Sunrise over King Abdullah I Mosque","https://commons.wikimedia.org/wiki/File:Sunrise_over_King_Abdullah_I_Mosque.jpg","andryn2006","CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0/"),
+ ("\u0627\u0644\u0638\u0647\u0631","Ankara Melike Hatun Mosque Interior Mihrab","https://commons.wikimedia.org/wiki/File:Ankara_Melike_Hatun_Mosque_Interior_Mihrab_in_2019_01.jpg","Dosseman","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0/"),
+ ("\u0627\u0644\u0639\u0635\u0631","Mahmadiyya Mosque Courtyard","https://commons.wikimedia.org/wiki/File:Israel-04777_-_Mahmadiyya_Mosque_Courtyard_(33666650465).jpg","Dennis G. Jarvis","CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0/"),
+ ("\u0627\u0644\u0645\u063a\u0631\u0628","Silhouette of Badshahi Mosque at sunset","https://commons.wikimedia.org/wiki/File:Silhouette_of_Badshahi_Mosque_at_sunset.jpg","Siraj Ul Hassan","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"),
+ ("\u0627\u0644\u0639\u0634\u0627\u0621","Blue Mosque Courtyard Dusk","https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg","Benh Lieu Song","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"),
+]
+for _p,_t,_u,_a,_l,_lu in _L:
+    _CRED_CARD += ('    <p class="muted" style="margin:0 0 8px;line-height:1.9;font-size:.86rem"><b>%s:</b> '
+                   '<a href="%s" target="_blank" rel="noopener">%s</a> \u2014 %s \u2014 '
+                   '<a href="%s" target="_blank" rel="noopener">%s</a></p>\n' % (_p,_u,_t,_a,_lu,_l))
+_CRED_CARD += ('    <p class="muted" style="margin:10px 0 0;font-size:.8rem">\u0627\u0644\u0635\u0648\u0631 \u0645\u0642\u0635\u0648\u0635\u0629 \u0639\u0644\u0649 \u0645\u0642\u0627\u0633 \u0627\u0644\u0634\u0627\u0634\u0629 (\u0661\u0660\u0668\u0660\u00d7\u0662\u0664\u0660\u0660) \u0645\u0646 \u0627\u0644\u0623\u0635\u0644\u060c \u0648\u0645\u0641\u064a\u0634 \u062a\u063a\u064a\u064a\u0631 \u0641\u064a \u0645\u062d\u062a\u0648\u0627\u0647\u0627.</p>\n  </section>\n')
+
+_BAK = '    <p class="muted" style="margin-top:8px" id="backupNote"></p>\n  </section>\n'
+rep(_BAK, _BAK + _CRED_CARD, "sources card for the five photos")
+
 m = re.search(r"</body>", s)
 assert m, "r149: no </body>"
 s = s[: m.start()] + late + s[m.start():]
