@@ -33,6 +33,18 @@ rep(
     "colour row wrap",
 )
 
+# ---------- 1b. the two buttons on the adhan screen swap sides ----------
+# He asked for the − and the ✕ the other way round: the ✕ (stop) is the outer one now.
+_old_btns = (
+    '    <button class="as-btn" id="asMin" type="button" aria-label="\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u0627\u0644\u0623\u0630\u0627\u0646 \u0634\u063a\u0651\u0627\u0644">\u2212</button>\n'
+    '    <button class="as-btn as-x" id="asClose" type="button" aria-label="\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0623\u0630\u0627\u0646">\u2715</button>'
+)
+_new_btns = (
+    '    <button class="as-btn as-x" id="asClose" type="button" aria-label="\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0623\u0630\u0627\u0646">\u2715</button>\n'
+    '    <button class="as-btn" id="asMin" type="button" aria-label="\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u0627\u0644\u0623\u0630\u0627\u0646 \u0634\u063a\u0651\u0627\u0644">\u2212</button>'
+)
+rep(_old_btns, _new_btns, "adhan screen buttons swapped")
+
 # ---------- 2. the notification card collapses to one row ----------
 rep(
     """  <section class="card" data-sg="alerts" id="pnCard">
