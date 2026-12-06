@@ -77,6 +77,9 @@ jobs:
           python3 tools/zad_r149_native.py
           python3 tools/zad_r152_fajr_route.py
           python3 tools/zad_r154_adhan_close.py index.html
+          python3 tools/zad_r155_audit_fixes.py index.html
+          python3 tools/zad_r156_hijri_cal.py index.html
+          python3 tools/zad_r157_fast_marks.py index.html
           python3 tools/zad_r158_fajr_questions.py
           cp index.html www/
           cp -r adhan www/
