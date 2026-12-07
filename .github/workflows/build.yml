@@ -85,6 +85,7 @@ jobs:
           python3 tools/zad_r159_adhan_wake_fixes.py index.html
           python3 tools/zad_r160_adhan_first.py
           python3 tools/zad_r162_mushaf_fill.py
+          python3 tools/zad_r163_pagenum.py index.html
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
