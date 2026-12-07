@@ -75,6 +75,7 @@ jobs:
           python3 tools/zad_r143_native.py
           python3 tools/zad_r147_native.py
           python3 tools/zad_r149_native.py
+          python3 tools/zad_r161_pn_seal.py
           python3 tools/zad_r152_fajr_route.py
           python3 tools/zad_r154_adhan_close.py index.html
           python3 tools/zad_r155_audit_fixes.py index.html
@@ -464,6 +465,11 @@ jobs:
           cp native/pn_radio.xml $RES/layout/pn_radio.xml
           mkdir -p $RES/drawable
           cp native/pn_bg.xml native/pn_chip.xml native/pn_frame_name.xml native/pn_frame_time.xml native/pn_stop_btn.xml $RES/drawable/
+          # r161: the seal notification — the navy gradient, the cream pill, the app emblem, and Tajawal
+          cp native/pn_seal_bg.xml native/pn_seal_pill.xml $RES/drawable/
+          mkdir -p $RES/drawable-nodpi $RES/font
+          cp native/pn_emblem.png $RES/drawable-nodpi/pn_emblem.png
+          cp native/font/tajawal_400.ttf native/font/tajawal_700.ttf $RES/font/
           sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           grep -n "version" android/app/build.gradle
