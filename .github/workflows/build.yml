@@ -88,6 +88,7 @@ jobs:
           python3 tools/zad_r163_pagenum.py index.html
           python3 tools/zad_r164_pn_color.py index.html
           python3 tools/zad_r164_native.py
+          python3 tools/zad_r165_adhan_session.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
