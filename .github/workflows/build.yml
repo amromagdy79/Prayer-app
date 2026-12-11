@@ -89,6 +89,7 @@ jobs:
           python3 tools/zad_r164_pn_color.py index.html
           python3 tools/zad_r164_native.py
           python3 tools/zad_r165_adhan_session.py
+          python3 tools/zad_r166_lockscreen.py
           cp index.html www/
           cp -r adhan www/
           cp -r alarm www/
@@ -420,6 +421,17 @@ jobs:
                           }
                       }
                       if (r == null || r.length() == 0) return;
+                      // r166: the adhan screen and the Fajr questions must appear over the lock screen, not behind it
+                      if (r.startsWith("adhan:") || "wake".equals(r)) {
+                          try {
+                              if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+                              getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                                      | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+                              android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(android.content.Context.KEYGUARD_SERVICE);
+                              // a secure lock screen keeps its PIN pad: the screen shows over it instead of asking for it
+                              if (android.os.Build.VERSION.SDK_INT >= 26 && km != null && km.isKeyguardLocked() && !km.isDeviceSecure()) km.requestDismissKeyguard(this, null);
+                          } catch (Exception e3) { }
+                      }
                       AdhanNotifierPlugin.LAUNCH_ROUTE = r;   // the page takes it once, if it was still starting up
                       final String rf = r;
                       if (getBridge() != null && getBridge().getWebView() != null) {
