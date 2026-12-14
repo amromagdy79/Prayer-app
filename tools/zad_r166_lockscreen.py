@@ -126,3 +126,5 @@ rep("index.html",
     "questions awake off")
 
 print("r166: the alarm screens take a locked screen (%d edits)" % n)
+
+import subprocess, os, sys; subprocess.check_call([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "zad_r167_r175_all.py")])
