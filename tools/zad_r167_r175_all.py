@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""r167-r176: the adhan screen, the home first screen and the prayer-time fixes.
+"""r167-r177: the adhan screen, the home first screen and the prayer-time fixes.
 
 Called from the workflow right after tools/zad_r166_lockscreen.py, on the review branch only. The parts
 are loaded in order and each patch asserts its own anchors, so a partial application fails loudly.
@@ -13,11 +13,12 @@ are loaded in order and each patch asserts its own anchors, so a partial applica
   r174  Maghrib and Isha round up to the next minute, so the adhan is never early
   r175  an alarm that arrives too late posts a quiet notice instead of staying silent
   r176  the alarm is re-armed first, startForeground is guarded, and the log records the permissions
+  r177  the near-prayer alert is re-armed from the adhan path, on boot and on update
 """
 import os
 
 _PARTS = ["zad_r167_a.py", "zad_r167_b1.py", "zad_r167_b2.py", "zad_r167_c.py",
-          "zad_r167_d.py", "zad_r167_e.py", "zad_r167_f.py", "zad_r167_g.py"]
+          "zad_r167_d.py", "zad_r167_e.py", "zad_r167_f.py", "zad_r167_g.py", "zad_r167_h.py"]
 
 _ITEMS = []
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -41,4 +42,4 @@ for _name, _src in _ITEMS:
 for _name, _src in _JOINED:
     exec(compile(_src, _name, "exec"), {"__name__": "__main__", "__file__": __file__})
     print("applied " + _name)
-print("r167-r176: done")
+print("r167-r177: done")
