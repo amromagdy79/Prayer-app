@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""r167-r181: the adhan screen, the home first screen and the prayer-time fixes.
+"""r167-r182: the adhan screen, the home first screen and the prayer-time fixes.
 
 Called from the workflow right after tools/zad_r166_lockscreen.py, on the review branch only. The parts
 are loaded in order and each patch asserts its own anchors, so a partial application fails loudly.
@@ -17,12 +17,13 @@ are loaded in order and each patch asserts its own anchors, so a partial applica
   r178  an existing install keeps the Fajr alarm time he set by hand
   r179  the interface does not select text on a long press; reading text keeps selection
   r180  the adhan screen is pushed from the service the moment the adhan starts (the 15s poll stays)
+  r182  short screens: the home rows tighten so the ayah card clears the tab bar
   r181  the nine fixes from the full review: verse fit, next-card text, Fajr alarm target, alarm
         timezone, selection exceptions, night accents, note share, notification routes, cancelled share
 """
 import os
 
-_PARTS = ['zad_r167_a.py', 'zad_r167_b1.py', 'zad_r167_b2.py', 'zad_r167_c.py', 'zad_r167_d.py', 'zad_r167_e.py', 'zad_r167_f.py', 'zad_r167_g.py', 'zad_r167_h.py', 'zad_r167_i.py', 'zad_r167_j.py', 'zad_r167_k.py', 'zad_r181_a.py', 'zad_r181_b.py']
+_PARTS = ['zad_r167_a.py', 'zad_r167_b1.py', 'zad_r167_b2.py', 'zad_r167_c.py', 'zad_r167_d.py', 'zad_r167_e.py', 'zad_r167_f.py', 'zad_r167_g.py', 'zad_r167_h.py', 'zad_r167_i.py', 'zad_r167_j.py', 'zad_r167_k.py', 'zad_r181_a.py', 'zad_r181_b.py', 'zad_r181_c.py']
 
 _ITEMS = []
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -46,4 +47,4 @@ for _name, _src in _ITEMS:
 for _name, _src in _JOINED:
     exec(compile(_src, _name, "exec"), {"__name__": "__main__", "__file__": __file__})
     print("applied " + _name)
-print("r167-r181: done")
+print("r167-r182: done")
