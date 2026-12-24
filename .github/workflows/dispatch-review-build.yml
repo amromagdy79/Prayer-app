@@ -1,0 +1,21 @@
+name: Dispatch review build
+
+# r181: workflow_dispatch only starts from the UI, and the branch picker there keeps
+# submitting "main". A push to this review branch dispatches Build APK on the same
+# branch instead, so the review build never needs a manual run.
+
+on:
+  push:
+    branches: [release-r143-review]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Build APK on this branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run build.yml --ref release-r143-review
